@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ask A Question — Interpretive Phases</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #040612;
+      --gold: #f5d78e;
+      --gold-soft: rgba(245, 215, 142, 0.45);
+      --gold-glow: rgba(245, 215, 142, 0.35);
+      --nebula-purple: rgba(168, 72, 235, 0.28);
+      --nebula-cyan: rgba(72, 215, 255, 0.22);
+      --text-main: #f7ebd2;
+      --text-muted: #d6c49e;
+      --cosmic-bg-url: url('https://drive.google.com/uc?export=view&id=YOUR_COSMIC_IMAGE_ID');
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--bg-void);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px 14px 48px;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 50% 42%, rgba(245, 215, 142, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 20% 28%, var(--nebula-cyan) 0%, transparent 45%),
+        radial-gradient(circle at 80% 25%, var(--nebula-purple) 0%, transparent 48%),
+        radial-gradient(circle at 75% 80%, var(--nebula-cyan) 0%, transparent 42%),
+        radial-gradient(circle at 22% 78%, var(--nebula-purple) 0%, transparent 44%),
+        var(--cosmic-bg-url),
+        linear-gradient(160deg, #02040c 0%, #070e29 52%, #140624 100%);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+       .portal-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 24px auto;
+}
+
+.nav-btn,
+.nav-btn-div {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, rgba(245, 215, 142, 0.14), rgba(4, 5, 16, 0.85));
+  color: var(--gold-primary);
+  border: 1px solid var(--gold-line);
+  border-radius: 6px;
+  padding: 10px 18px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 0 14px rgba(4, 5, 16, 0.6);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-btn:hover,
+.nav-btn:focus-visible,
+.nav-btn-div:hover,
+.nav-btn-div:focus-visible {
+  color: #fff6dc;
+  border-color: var(--gold-primary);
+  box-shadow: 0 0 18px var(--gold-glow), 0 0 28px var(--purple-glow);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.nav-btn.is-active,
+.nav-btn-div.is-active {
+  border-color: var(--gold-primary);
+  box-shadow: inset 0 0 12px var(--gold-glow), 0 0 16px var(--cyan-glow);
+}
+
+    .page {
+      position: relative;
+      width: 100%;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 36px 36px 52px;
+      border: 1.5px solid var(--gold-soft);
+      border-radius: 22px;
+      background: rgba(4, 7, 20, 0.86);
+      box-shadow:
+        0 0 60px rgba(0, 0, 0, 0.88),
+        0 0 28px rgba(245, 215, 142, 0.12),
+        inset 0 0 38px rgba(168, 72, 235, 0.1);
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      color: var(--gold);
+      text-align: center;
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.9rem, 4vw, 2.7rem);
+      font-weight: 800;
+      letter-spacing: 4px;
+      text-shadow: 0 0 24px var(--gold-glow);
+    }
+
+    .disclaimer {
+      max-width: 860px;
+      margin: 0 auto 28px;
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1.65;
+      text-align: center;
+      padding: 14px 20px;
+      border: 1px dashed var(--gold-soft);
+      border-radius: 12px;
+      background: rgba(245, 215, 142, 0.04);
+    }
+
+    .questionLabel {
+      color: var(--gold);
+      text-align: center;
+      font-family: 'Cinzel', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      margin-bottom: 16px;
+    }
+
+    #questionBox {
+      display: block;
+      width: 100%;
+      max-width: 780px;
+      min-height: 130px;
+      margin: 0 auto 20px;
+      padding: 16px 18px;
+      background: rgba(7, 11, 28, 0.94);
+      color: #ffffff;
+      border: 1.5px solid var(--gold-soft);
+      border-radius: 12px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      max-width: 780px;
+      margin: 0 auto 28px;
+    }
+
+    #generateBtn,
+    .pdf-btn {
+      flex: 1 1 220px;
+      padding: 14px 22px;
+      color: #050714;
+      background: linear-gradient(135deg, #f8df9c 0%, #c99a4e 100%);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 20px var(--gold-glow);
+    }
+
+    .divider {
+      margin: 24px auto 26px;
+      text-align: center;
+      font-family: 'Cinzel', serif;
+      font-size: 0.95rem;
+      letter-spacing: 4px;
+      color: var(--gold);
+      opacity: 0.85;
+      border-top: 1px solid var(--gold-soft);
+      border-bottom: 1px solid var(--gold-soft);
+      padding: 10px 0;
+    }
+
+    #prediction {
+      margin-top: 18px;
+      color: var(--text-main);
+      font-size: 1.2rem;
+      line-height: 1.8;
+      text-align: center;
+    }
+
+    #questionStatus {
+      margin-top: 12px;
+      text-align: center;
+      color: var(--gold);
+      font-size: 1rem;
+      min-height: 22px;
+    }
+
+    .whoText { color: #d8b4fe; }
+    .whatText { color: #fde047; }
+    .whenText { color: #fdba74; }
+    .whereText { color: #f9a8d4; }
+    .whyText { color: #c4b5fd; }
+    .howText { color: #67e8f9; }
+    .answersText { color: #93c5fd; }
+    .specificsText { color: #fcd34d; }
+    .phasesText { color: #86efac; }
+    .actionText { color: #fda4af; }
+
+    @media print {
+      body {
+        background: #ffffff;
+        color: #1b1d24;
+        padding: 0;
+      }
+      .ip-nav-bar,
+      .action-row,
+      #questionStatus {
+        display: none;
+      }
+      .page {
+        max-width: 100%;
+        border: none;
+        box-shadow: none;
+        background: #ffffff;
+        color: #1b1d24;
+      }
+      #prediction {
+        color: #1b1d24;
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+           <?!= includeWithState_('PortalNav', { activePage: typeof activePage !== 'undefined' ? activePage : 'account' }); ?>
+
+  <div class="page" id="questionPage">
+    <h1>Interpretive Phases</h1>
+
+    <p class="disclaimer">
+      Interpretive Phases uses a diverse collection of words, situations, actions, and dispositions to create imaginative and reflective entertainment-based messages. The generated content is randomly assembled from stored data and should be viewed as creative inspiration rather than factual guidance or prediction. Users are encouraged to exercise personal judgment, critical thinking, and independent decision-making when interpreting any generated result. This reading is not intended to provide medical, legal, financial, psychological, crisis, or emergency advice, and professional assistance should be sought when needed. Interpretive Phases does not encourage, endorse, or instruct harm toward yourself or others, and any content produced is for entertainment purposes only.
+    </p>
+
+    <div class="questionLabel">
+      This is your space to seek clarity and understanding:
+    </div>
+
+    <textarea
+      id="questionBox"
+      maxlength="300"
+      placeholder="Enter your question here..."></textarea>
+
+    <div class="action-row">
+      <button type="button" id="generateBtn" onclick="generate()">Generate Prediction</button>
+      <button type="button" class="pdf-btn" onclick="downloadQuestionPdf()">Download PDF</button>
+    </div>
+
+    <div class="divider">I N T E R P R E T I V E &nbsp; ❦ &nbsp; P H A S E S</div>
+
+    <div id="prediction"></div>
+    <div id="questionStatus"></div>
+  </div>
+
+  <script>
+    (function() {
+      function escapeHtml(value) {
+        return String(value || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      if (typeof window.ipDownloadPdfReading !== 'function') {
+        window.ipDownloadPdfReading = function(options) {
+          const opts = options || {};
+          const title = String(opts.title || 'Ask A Question — Interpretation').trim();
+          const narrative = String(opts.narrative || '').trim();
+          const subtitle = String(opts.subtitle || 'meditate, reflect, observe, research').trim();
+          const signOff = String(opts.signOff || 'With stillness and inquiry.').trim();
+          if (!narrative) return { ok: false, reason: 'empty' };
+
+          const stamp = new Date().toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+          });
+
+          const win = window.open('', '_blank', 'width=820,height=900');
+          if (!win) {
+            const safeHtml =
+              '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escapeHtml(title) + '</title>' +
+              '<style>body{font-family:Georgia,serif;margin:48px;color:#1b1d24;line-height:1.75;}' +
+              'h1{font-size:22px;border-bottom:1px solid #c99a4e;padding-bottom:10px;}</style></head><body>' +
+              '<h1>' + escapeHtml(title) + '</h1>' +
+              '<div>' + escapeHtml(subtitle) + ' — ' + escapeHtml(stamp) + '</div>' +
+              '<p style="white-space:pre-line;">' + escapeHtml(narrative) + '</p>' +
+              '<p style="font-style:italic;margin-top:28px;">' + escapeHtml(signOff) + '</p></body></html>';
+            const blob = new Blob([safeHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Ask-A-Question-Reading.html';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            return { ok: true, fallback: 'html' };
+          }
+
+          const doc = win.document;
+          doc.title = title;
+          doc.body.innerHTML = '';
+          doc.body.style.cssText = 'font-family:Georgia,serif;margin:48px;color:#1b1d24;line-height:1.75;';
+
+          const h1 = doc.createElement('h1');
+          h1.textContent = title;
+          h1.style.cssText = 'font-size:22px;margin:0 0 6px;border-bottom:1px solid #c99a4e;padding-bottom:10px;';
+
+          const meta = doc.createElement('div');
+          meta.textContent = subtitle + ' · ' + stamp;
+          meta.style.cssText = 'font-size:12px;color:#6b5832;margin:8px 0 20px;';
+
+          const body = doc.createElement('p');
+          body.textContent = narrative;
+          body.style.cssText = 'white-space:pre-line;';
+
+          const sign = doc.createElement('p');
+          sign.textContent = signOff;
+          sign.style.cssText = 'margin-top:28px;font-style:italic;';
+
+          doc.body.append(h1, meta, body, sign);
+          win.focus();
+          win.print();
+          return { ok: true, fallback: 'print' };
+        };
+      }
+
+      function initNavLinks() {
+        const baseHref = (window.location.href || '').split('?')[0];
+        if (!baseHref || baseHref.indexOf('http') !== 0) return;
+        document.querySelectorAll('.ip-nav-link[data-page]').forEach(function(link) {
+          const page = link.getAttribute('data-page');
+          link.href = baseHref + '?page=' + encodeURIComponent(page);
+          link.addEventListener('click', function(ev) {
+            ev.preventDefault();
+            try {
+              if (window.top && window.top.location) {
+                window.top.location.href = link.href;
+                return;
+              }
+            } catch (e) {}
+            window.location.href = link.href;
+          });
+        });
+      }
+
+      function setStatus(msg) {
+        const el = document.getElementById('questionStatus');
+        if (el) el.textContent = msg || '';
+      }
+
+      window.ipToggleFullScreen = function() {
+        const target = document.getElementById('questionPage') || document.documentElement;
+        if (!document.fullscreenElement && target.requestFullscreen) {
+          target.requestFullscreen().catch(function() {});
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(function() {});
+        }
+      };
+
+      window.generate = function() {
+        const questionEl = document.getElementById('questionBox');
+        const outputEl = document.getElementById('prediction');
+        const question = questionEl ? questionEl.value.trim() : '';
+
+        if (!question) {
+          if (outputEl) outputEl.textContent = 'Please enter a question first.';
+          return;
+        }
+
+        setStatus('');
+        if (outputEl) outputEl.textContent = 'Generating...';
+
+        const runner = (window.google && window.google.script && window.google.script.run)
+          || (window.parent && window.parent.google && window.parent.google.script && window.parent.google.script.run);
+
+        if (!runner || typeof runner.generatePrediction !== 'function') {
+          if (outputEl) outputEl.textContent = 'Apps Script runtime unavailable.';
+          return;
+        }
+
+        runner
+          .withSuccessHandler(function(result) {
+            if (outputEl) {
+              outputEl.innerHTML = (result && result.html) ? result.html : 'No prediction returned.';
+            }
+          })
+          .withFailureHandler(function(error) {
+            if (outputEl) {
+              outputEl.textContent = 'Error: ' + (error && error.message ? error.message : error);
+            }
+          })
+          .generatePrediction(question);
+      };
+
+      window.downloadQuestionPdf = function() {
+        const qEl = document.getElementById('questionBox');
+        const pEl = document.getElementById('prediction');
+        const question = qEl ? qEl.value.trim() : '';
+        const reading = pEl ? pEl.textContent.trim() : '';
+
+        if (!reading || reading === 'Generating...') {
+          setStatus('Generate a prediction before downloading PDF.');
+          return;
+        }
+
+        const narrative = question
+          ? 'Question: ' + question + '\n\n' + reading
+          : reading;
+
+        const res = window.ipDownloadPdfReading({
+          title: 'Ask A Question — Interpretation',
+          narrative: narrative
+        });
+
+        if (!res || !res.ok) {
+          setStatus('Generate a prediction before downloading PDF.');
+        } else if (res.fallback === 'html') {
+          setStatus('Pop-up blocked; downloaded an HTML letter file instead.');
+        } else {
+          setStatus('Choose "Save as PDF" in the print dialog to download.');
+        }
+      };
+
+      initNavLinks();
+    })();
+ 
+    
+
+</script>
+
+</body>
+</html>

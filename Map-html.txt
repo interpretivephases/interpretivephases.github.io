@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cosmic Interpretive Map</title>
+  <style>
+    :root {
+      --bg-void: #050816;
+      --bg-deep: #0b1026;
+      --gold: #e6b05f;
+      --gold-bright: #ffd98a;
+      --gold-glow: rgba(230, 176, 95, 0.55);
+      --text-light: #f5efe2;
+      --text-muted: #b8b09c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 18px 14px 48px;
+      font-family: Georgia, 'Times New Roman', serif;
+      color: var(--text-light);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(102, 212, 255, 0.12), transparent 38%),
+        radial-gradient(circle at 80% 10%, rgba(216, 180, 254, 0.12), transparent 36%),
+        radial-gradient(circle at 50% 85%, rgba(230, 176, 95, 0.14), transparent 42%),
+        linear-gradient(180deg, #03050f 0%, #070b1e 50%, #050816 100%);
+      min-height: 100vh;
+    }
+
+    .portal-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 24px auto;
+}
+
+.nav-btn,
+.nav-btn-div {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, rgba(245, 215, 142, 0.14), rgba(4, 5, 16, 0.85));
+  color: var(--gold-primary);
+  border: 1px solid var(--gold-line);
+  border-radius: 6px;
+  padding: 10px 18px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 0 14px rgba(4, 5, 16, 0.6);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-btn:hover,
+.nav-btn:focus-visible,
+.nav-btn-div:hover,
+.nav-btn-div:focus-visible {
+  color: #fff6dc;
+  border-color: var(--gold-primary);
+  box-shadow: 0 0 18px var(--gold-glow), 0 0 28px var(--purple-glow);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.nav-btn.is-active,
+.nav-btn-div.is-active {
+  border-color: var(--gold-primary);
+  box-shadow: inset 0 0 12px var(--gold-glow), 0 0 16px var(--cyan-glow);
+}
+
+    .cosmic-map-layout {
+      max-width: 860px;
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+      justify-items: center;
+    }
+
+    .map-header {
+      text-align: center;
+    }
+
+    .map-header h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.45rem, 2.6vw, 2rem);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      text-shadow: 0 0 18px rgba(230, 176, 95, 0.45);
+    }
+
+    .map-header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .gold-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 217, 138, 0.78);
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      font-family: inherit;
+      color: #1a1204;
+      background: linear-gradient(135deg, #ffe39e 0%, #e6b05f 55%, #c98a32 100%);
+      box-shadow: 0 0 14px rgba(230, 176, 95, 0.35);
+      cursor: pointer;
+    }
+
+    .gold-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .status-note {
+      font-size: 0.9rem;
+      color: var(--gold-bright);
+      letter-spacing: 0.04em;
+      min-height: 1.2em;
+      text-align: center;
+    }
+
+    .triangleSpread {
+      display: grid;
+      gap: 14px;
+      justify-items: center;
+      width: 100%;
+    }
+
+    .cardRow {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .moonColumn {
+      display: grid;
+      gap: 12px;
+      justify-items: center;
+      padding: 14px;
+      border: 1px solid rgba(230, 176, 95, 0.55);
+      border-radius: 18px;
+      background: rgba(5, 8, 22, 0.72);
+    }
+
+    .moon-title {
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .map-card {
+      width: 185px;
+      height: 245px;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .map-card.revealed .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border: 1px solid rgba(230, 176, 95, 0.55);
+    }
+
+    .card-front {
+      background: radial-gradient(circle at 50% 30%, rgba(230, 176, 95, 0.18), rgba(5, 8, 22, 0.96) 70%);
+    }
+
+    .card-front .sigil {
+      font-size: 1.5rem;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .card-front .tab-label {
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+
+    .card-front .tap-hint {
+      margin-top: 6px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(160deg, #0d1330 0%, #050816 100%);
+      border-color: var(--card-accent, #e6b05f);
+      justify-content: space-between;
+    }
+
+    .card-back .card-tab {
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--card-accent, #e6b05f);
+    }
+
+    .card-back .card-item {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-light);
+      line-height: 1.25;
+    }
+
+    .card-back .card-meaning {
+      font-size: 0.72rem;
+      color: #d7d0be;
+      line-height: 1.35;
+      overflow-y: auto;
+      max-height: 120px;
+    }
+
+    .result-letter {
+      display: none;
+      width: 100%;
+      max-width: 816px;
+      padding: 40px 44px;
+      background: #fdfaf3;
+      color: #1d1a14;
+      border-radius: 6px;
+      border: 1px solid #d9c8a3;
+      font-family: Georgia, 'Times New Roman', serif;
+      line-height: 1.7;
+      font-size: 1rem;
+    }
+
+    .result-letter.visible {
+      display: block;
+    }
+
+    .letter-header {
+      border-bottom: 2px solid #b88b3d;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .letter-header h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: #3a2b10;
+    }
+
+    .letter-date {
+      font-size: 0.88rem;
+      color: #6b5a3a;
+      font-style: italic;
+    }
+
+    .letter-body p {
+      margin: 0 0 14px;
+      text-align: justify;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .ip-nav-bar, .map-header, .controls-row, .status-note, .triangleSpread {
+        display: none !important;
+      }
+      .result-letter {
+        display: block !important;
+        border: none;
+        max-width: 100%;
+        padding: 0.6in;
+      }
+    }
+  </style>
+</head>
+<body>
+        <?!= includeWithState_('PortalNav', { activePage: typeof activePage !== 'undefined' ? activePage : 'account' }); ?>
+
+  <div class="cosmic-map-layout" id="mapLayout">
+    <div class="map-header">
+      <h1>Interpretive Phases Map Spread</h1>
+      <p>Click each card to veil or reveal its phase, then unlock your interpretation.</p>
+    </div>
+
+    <div class="controls-row">
+      <button type="button" class="gold-btn" id="revealAllBtn">Reveal All Cards</button>
+      <button type="button" class="gold-btn" id="veilAllBtn">Veil All Cards</button>
+      <button type="button" class="gold-btn" id="summaryBtn" disabled>Show Interpretive Summary</button>
+      <button type="button" class="gold-btn" id="downloadPdfBtn">Download PDF</button>
+    </div>
+
+    <div class="status-note" id="statusNote">Drawing cosmic spread...</div>
+
+    <div class="triangleSpread" id="triangleSpread">
+      <div class="cardRow" id="rowTop"></div>
+      <div class="cardRow" id="rowMid"></div>
+      <div class="cardRow" id="rowOuter"></div>
+      <div class="moonColumn" id="moonColumn">
+        <div class="moon-title">Moon Column</div>
+      </div>
+    </div>
+
+    <section class="result-letter" id="resultContainer" aria-live="polite">
+      <div class="letter-header">
+        <h2 id="letterTitle">Interpretive Cosmic Map Summary</h2>
+        <span class="letter-date" id="letterDate"></span>
+      </div>
+      <div class="letter-body" id="letterBody"></div>
+    </section>
+  </div>
+
+  <script>
+    const MAP_TAB_COLORS = {
+      prosperity: '#66d4ff',
+      wealth: '#8ac7ff',
+      abundance: '#72baff',
+      selflove: '#ff77df',
+      support: '#facc15',
+      guidingforces: '#d8b4fe',
+      mind: '#60a5fa',
+      heart: '#fb7185',
+      soul: '#f9a8d4'
+    };
+
+    const LAYOUT_ORDER = {
+      rowTop: ['Prosperity'],
+      rowMid: ['Wealth', 'Abundance'],
+      rowOuter: ['Self Love', 'Support', 'Guiding Forces'],
+      moonColumn: ['Mind', 'Heart', 'Soul']
+    };
+
+    let spreadCards = [];
+    const revealedSet = new Set();
+
+    function escapeHtml(value) {
+      return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    if (typeof window.ipDownloadPdfReading !== 'function') {
+      window.ipDownloadPdfReading = function(options) {
+        const opts = options || {};
+        const title = String(opts.title || 'Interpretive Cosmic Map Summary').trim();
+        const narrative = String(opts.narrative || '').trim();
+        const subtitle = String(opts.subtitle || 'meditate, reflect, observe, research').trim();
+        const signOff = String(opts.signOff || 'With stillness and inquiry.').trim();
+        if (!narrative) return { ok: false, reason: 'empty' };
+
+        const stamp = new Date().toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+
+        const win = window.open('', '_blank', 'width=820,height=900');
+        if (!win) {
+          const safeHtml =
+            '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escapeHtml(title) + '</title>' +
+            '<style>body{font-family:Georgia,serif;margin:48px;color:#1b1d24;line-height:1.75;}' +
+            'h1{font-size:22px;border-bottom:1px solid #b88b3d;padding-bottom:10px;}</style></head><body>' +
+            '<h1>' + escapeHtml(title) + '</h1>' +
+            '<div>' + escapeHtml(subtitle) + ' — ' + escapeHtml(stamp) + '</div>' +
+            '<p style="white-space:pre-line;">' + escapeHtml(narrative) + '</p>' +
+            '<p style="font-style:italic;margin-top:28px;">' + escapeHtml(signOff) + '</p></body></html>';
+          const blob = new Blob([safeHtml], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'Cosmic-Map-Summary.html';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+          return { ok: true, fallback: 'html' };
+        }
+
+        const doc = win.document;
+        doc.title = title;
+        doc.body.innerHTML = '';
+        doc.body.style.cssText = 'font-family:Georgia,serif;margin:48px;color:#1b1d24;line-height:1.75;';
+
+        const h1 = doc.createElement('h1');
+        h1.textContent = title;
+        h1.style.cssText = 'font-size:22px;margin:0 0 6px;border-bottom:1px solid #b88b3d;padding-bottom:10px;';
+
+        const meta = doc.createElement('div');
+        meta.textContent = subtitle + ' · ' + stamp;
+        meta.style.cssText = 'font-size:12px;color:#6b5a3a;margin:8px 0 20px;';
+
+        const body = doc.createElement('p');
+        body.textContent = narrative;
+        body.style.cssText = 'white-space:pre-line;';
+
+        const sign = doc.createElement('p');
+        sign.textContent = signOff;
+        sign.style.cssText = 'margin-top:28px;font-style:italic;';
+
+        doc.body.append(h1, meta, body, sign);
+        win.focus();
+        win.print();
+        return { ok: true, fallback: 'print' };
+      };
+    }
+
+    function initNavLinks() {
+      const baseHref = (window.location.href || '').split('?')[0];
+      if (!baseHref || baseHref.indexOf('http') !== 0) return;
+      document.querySelectorAll('.ip-nav-link[data-page]').forEach(function(link) {
+        const page = link.getAttribute('data-page');
+        link.href = baseHref + '?page=' + encodeURIComponent(page);
+        link.addEventListener('click', function(ev) {
+          ev.preventDefault();
+          try {
+            if (window.top && window.top.location) {
+              window.top.location.href = link.href;
+              return;
+            }
+          } catch (e) {}
+          window.location.href = link.href;
+        });
+      });
+    }
+
+    window.ipToggleFullScreen = function() {
+      const target = document.getElementById('mapLayout') || document.documentElement;
+      if (!document.fullscreenElement && target.requestFullscreen) {
+        target.requestFullscreen().catch(function() {});
+      } else if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(function() {});
+      }
+    };
+
+    function normalizeKey(tab) {
+      return String(tab || '').toLowerCase().replace(/[^a-z]/g, '');
+    }
+
+    function updateSummaryButtonState() {
+      const btn = document.getElementById('summaryBtn');
+      const note = document.getElementById('statusNote');
+      const total = spreadCards.length || 9;
+      const count = revealedSet.size;
+
+      if (count >= total && total > 0) {
+        btn.disabled = false;
+        note.textContent = 'All 9 cards revealed. Your interpretive summary is ready.';
+      } else {
+        btn.disabled = true;
+        note.textContent = count + ' of ' + total + ' cards revealed.';
+      }
+    }
+
+    function createCardElement(card) {
+      const key = normalizeKey(card.tab);
+      const accent = MAP_TAB_COLORS[key] || card.color || '#e6b05f';
+
+      const el = document.createElement('div');
+      el.className = 'map-card';
+      el.dataset.tab = card.tab;
+      el.style.setProperty('--card-accent', accent);
+
+      el.innerHTML =
+        '<div class="card-inner">' +
+          '<div class="card-face card-front">' +
+            '<div class="sigil">&#10022;</div>' +
+            '<div class="tab-label">' + escapeHtml(card.tab) + '</div>' +
+            '<div class="tap-hint">Tap to reveal</div>' +
+          '</div>' +
+          '<div class="card-face card-back">' +
+            '<div class="card-tab">' + escapeHtml(card.tab) + '</div>' +
+            '<div class="card-item">' + escapeHtml(card.item) + '</div>' +
+            '<div class="card-meaning">' + escapeHtml(card.meaning) + '</div>' +
+          '</div>' +
+        '</div>';
+
+      el.addEventListener('click', function() {
+        const isRevealed = el.classList.toggle('revealed');
+        if (isRevealed) {
+          revealedSet.add(card.tab);
+        } else {
+          revealedSet.delete(card.tab);
+        }
+        updateSummaryButtonState();
+      });
+
+      return el;
+    }
+
+    function renderSpread(cards) {
+      spreadCards = cards || [];
+      revealedSet.clear();
+
+      const byTab = {};
+      spreadCards.forEach(function(c) { byTab[c.tab] = c; });
+
+      ['rowTop', 'rowMid', 'rowOuter'].forEach(function(rowId) {
+        const container = document.getElementById(rowId);
+        container.innerHTML = '';
+        LAYOUT_ORDER[rowId].forEach(function(tabName) {
+          if (byTab[tabName]) {
+            container.appendChild(createCardElement(byTab[tabName]));
+          }
+        });
+      });
+
+      const moonCol = document.getElementById('moonColumn');
+      moonCol.innerHTML = '<div class="moon-title">Moon Column</div>';
+      LAYOUT_ORDER.moonColumn.forEach(function(tabName) {
+        if (byTab[tabName]) {
+          moonCol.appendChild(createCardElement(byTab[tabName]));
+        }
+      });
+
+      updateSummaryButtonState();
+    }
+
+    function revealAllCards() {
+      document.querySelectorAll('.map-card').forEach(function(el) {
+        el.classList.add('revealed');
+        revealedSet.add(el.dataset.tab);
+      });
+      updateSummaryButtonState();
+    }
+
+    function veilAllCards() {
+      document.querySelectorAll('.map-card').forEach(function(el) {
+        el.classList.remove('revealed');
+      });
+      revealedSet.clear();
+      document.getElementById('resultContainer').classList.remove('visible');
+      updateSummaryButtonState();
+    }
+
+    function showInterpretiveSummary() {
+      if (revealedSet.size < spreadCards.length) return;
+
+      const note = document.getElementById('statusNote');
+      note.textContent = 'Weaving your interpretive narrative...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.success) {
+            note.textContent = (res && res.error) ? res.error : 'Unable to generate summary.';
+            return;
+          }
+
+          document.getElementById('letterTitle').textContent = res.title || 'Interpretive Cosmic Map Summary';
+          document.getElementById('letterDate').textContent = res.generatedAt || '';
+
+          const body = document.getElementById('letterBody');
+          body.innerHTML = (res.paragraphs || []).map(function(p) {
+            return '<p>' + escapeHtml(p) + '</p>';
+          }).join('');
+
+          const box = document.getElementById('resultContainer');
+          box.classList.add('visible');
+          box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          note.textContent = 'Summary ready.';
+        })
+        .withFailureHandler(function(err) {
+          note.textContent = 'Error: ' + err.message;
+        })
+        .generatemapinterpretation(spreadCards);
+    }
+
+    window.downloadMapPdf = function() {
+      const note = document.getElementById('statusNote');
+      const titleEl = document.getElementById('letterTitle');
+      const bodyEl = document.getElementById('letterBody');
+      const letterText = bodyEl ? bodyEl.innerText.trim() : '';
+
+      const fallbackCards = spreadCards
+        .filter(function(c) { return revealedSet.has(c.tab); })
+        .map(function(c) { return c.tab + ': ' + c.item + ' — ' + c.meaning; })
+        .join('\n');
+
+      const narrative = letterText || fallbackCards;
+      if (!narrative) {
+        note.textContent = 'Reveal cards or generate the summary before downloading PDF.';
+        return;
+      }
+
+      const res = window.ipDownloadPdfReading({
+        title: (titleEl && titleEl.textContent.trim()) || 'Interpretive Cosmic Map Summary',
+        narrative: narrative
+      });
+
+      if (!res || !res.ok) {
+        note.textContent = 'Reveal cards or generate the summary before downloading PDF.';
+      } else if (res.fallback === 'html') {
+        note.textContent = 'Pop-up blocked; downloaded an HTML letter file instead.';
+      } else {
+        note.textContent = 'Choose "Save as PDF" in the print dialog to download.';
+      }
+    };
+
+    function loadCosmicMap() {
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        document.getElementById('statusNote').textContent = 'Open inside Google Apps Script to load live sheet data.';
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.success) {
+            document.getElementById('statusNote').textContent = (res && res.error) ? res.error : 'Failed to load spread.';
+            return;
+          }
+          renderSpread(res.cards);
+        })
+        .withFailureHandler(function(err) {
+          document.getElementById('statusNote').textContent = 'Error: ' + err.message;
+        })
+        .getCosmicMapSpread();
+    }
+
+    document.getElementById('revealAllBtn').addEventListener('click', revealAllCards);
+    document.getElementById('veilAllBtn').addEventListener('click', veilAllCards);
+    document.getElementById('summaryBtn').addEventListener('click', showInterpretiveSummary);
+    document.getElementById('downloadPdfBtn').addEventListener('click', downloadMapPdf);
+
+    initNavLinks();
+    loadCosmicMap();
+</script>
+
+</body>
+</html>

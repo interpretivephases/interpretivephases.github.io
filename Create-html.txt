@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interpretive Phases — Account & Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-void: #040510;
+    --gold-primary: #f5d78e;
+    --gold-dim: #c99a4e;
+    --gold-line: rgba(224, 185, 114, 0.45);
+    --gold-glow: rgba(245, 215, 142, 0.32);
+    --purple-glow: rgba(194, 95, 255, 0.22);
+    --cyan-glow: rgba(110, 242, 255, 0.16);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 56px 32px 84px;
+    min-height: 100vh;
+    background-color: var(--bg-void);
+    background-image:
+      radial-gradient(ellipse at 50% 10%, rgba(245, 215, 142, 0.12), transparent 45%),
+      radial-gradient(circle at 18% 30%, var(--cyan-glow), transparent 40%),
+      radial-gradient(circle at 82% 35%, var(--purple-glow), transparent 45%),
+      linear-gradient(160deg, #020308 0%, #070e28 52%, #150622 100%);
+    color: #f7e7c4;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    text-align: center;
+  }
+
+  .portal-container {
+    width: 100%;
+    max-width: 1560px;
+    margin: 0 auto;
+    padding: 72px 84px;
+    border: 2px solid var(--gold-line);
+    border-radius: 36px;
+    background: rgba(4, 5, 16, 0.84);
+    box-shadow: 0 0 70px rgba(0, 0, 0, 0.9), inset 0 0 54px rgba(224, 185, 114, 0.09);
+  }
+
+  .portal-title {
+    margin: 0 0 14px;
+    font-family: 'Cinzel', serif;
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: 6px;
+    color: var(--gold-primary);
+    text-shadow: 0 0 28px var(--gold-glow), 0 0 46px var(--purple-glow);
+  }
+
+  .portal-subtitle {
+    margin: 0 0 48px;
+    font-size: 34px;
+    color: #e6d4b0;
+  }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+  }
+
+  .mode-btn {
+    padding: 26px 32px;
+    min-height: 84px;
+    font-family: 'Cinzel', serif;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #f7e7c4;
+    background: rgba(13, 18, 38, 0.88);
+    border: 2px solid var(--gold-line);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .mode-btn.active {
+    color: #040510;
+    background: linear-gradient(135deg, #f5d78e 0%, #c99a4e 100%);
+    border-color: var(--gold-primary);
+    box-shadow: 0 0 28px var(--gold-glow);
+  }
+
+  .form-panel {
+    display: none;
+    text-align: left;
+  }
+
+  .form-panel.active {
+    display: block;
+  }
+
+  .field-group {
+    margin-bottom: 36px;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 14px;
+    font-family: 'Cinzel', serif;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold-primary);
+  }
+
+  input {
+    width: 100%;
+    min-height: 86px;
+    padding: 24px 30px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 34px;
+    color: #ffffff;
+    background: rgba(10, 14, 30, 0.94);
+    border: 2px solid var(--gold-line);
+    border-radius: 20px;
+    outline: none;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  input:focus {
+    border-color: var(--gold-primary);
+    box-shadow: 0 0 22px var(--gold-glow);
+  }
+
+  .submit-btn {
+    width: 100%;
+    min-height: 96px;
+    margin-top: 18px;
+    padding: 28px 36px;
+    font-family: 'Cinzel', serif;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #040510;
+    background: linear-gradient(135deg, #f5d78e 0%, #c99a4e 100%);
+    border: 2px solid var(--gold-primary);
+    border-radius: 24px;
+    cursor: pointer;
+    box-shadow: 0 0 32px var(--gold-glow);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .submit-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 0 42px var(--gold-glow);
+  }
+
+  .submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .status-box {
+    margin-top: 44px;
+    padding: 30px 34px;
+    text-align: left;
+    font-size: 32px;
+    border: 2px solid var(--gold-line);
+    border-radius: 24px;
+    background: rgba(7, 10, 24, 0.94);
+    min-height: 104px;
+  }
+
+  .status-ok {
+    color: #b8ffda;
+    border-color: rgba(120, 255, 185, 0.45);
+  }
+
+  .status-err {
+    color: #ffc2c2;
+    border-color: rgba(255, 120, 120, 0.45);
+  }
+
+  @media (max-width: 768px) {
+    body {
+      padding: 24px 12px 40px;
+    }
+
+    .portal-container {
+      padding: 36px 24px;
+      border-radius: 24px;
+    }
+
+    .portal-title {
+      font-size: 34px;
+      letter-spacing: 3px;
+    }
+
+    .portal-subtitle {
+      font-size: 22px;
+      margin-bottom: 28px;
+    }
+
+    .mode-tabs {
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .mode-btn {
+      padding: 18px 20px;
+      min-height: 64px;
+      font-size: 18px;
+    }
+
+    label {
+      font-size: 17px;
+    }
+
+    input {
+      min-height: 64px;
+      padding: 16px 20px;
+      font-size: 24px;
+    }
+
+    .submit-btn {
+      min-height: 70px;
+      padding: 18px 24px;
+      font-size: 20px;
+    }
+
+    .status-box {
+      padding: 20px 22px;
+      font-size: 22px;
+      min-height: 76px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="portal-container">
+  <h1 class="portal-title">✦ INTERPRETIVE PHASES ✦</h1>
+  <p class="portal-subtitle">Create a unique account or sign in to continue.</p>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-btn active" id="tabCreateBtn" onclick="switchMode('create')">Create Account</button>
+    <button type="button" class="mode-btn" id="tabLoginBtn" onclick="switchMode('login')">Login</button>
+  </div>
+
+  <!-- Create Account Form -->
+  <form class="form-panel active" id="createForm" onsubmit="handleCreateAccount(event)">
+    <div class="field-group">
+      <label for="createUsername">Username</label>
+      <input type="text" id="createUsername" name="username" required autocomplete="username" placeholder="Choose a unique username">
+    </div>
+
+    <div class="field-group">
+      <label for="createPassword">Password</label>
+      <input type="password" id="createPassword" name="password" required autocomplete="new-password" placeholder="Choose a unique password">
+    </div>
+
+    <div class="field-group">
+      <label for="createEmail">E-mail</label>
+      <input type="email" id="createEmail" name="email" required autocomplete="email" placeholder="you@example.com">
+    </div>
+
+    <button type="submit" class="submit-btn" id="createSubmitBtn">Create Account</button>
+  </form>
+
+  <!-- Login Form -->
+  <form class="form-panel" id="loginForm" onsubmit="handleLogin(event)">
+    <div class="field-group">
+      <label for="loginUsername">Username</label>
+      <input type="text" id="loginUsername" name="username" required autocomplete="username" placeholder="Enter your username">
+    </div>
+
+    <div class="field-group">
+      <label for="loginPassword">Password</label>
+      <input type="password" id="loginPassword" name="password" required autocomplete="current-password" placeholder="Enter your password">
+    </div>
+
+    <button type="submit" class="submit-btn" id="loginSubmitBtn">Login</button>
+  </form>
+
+  <div class="status-box" id="statusBox">
+    <div id="statusText">Ready.</div>
+    <div id="actionLinkWrap" style="display: none; margin-top: 18px;">
+      <a id="actionLinkAnchor" href="#" target="_top" rel="noopener noreferrer" style="
+        display: inline-block;
+        padding: 16px 28px;
+        border-radius: 16px;
+        border: 2px solid var(--gold-primary);
+        background: linear-gradient(135deg, #f5d78e 0%, #c99a4e 100%);
+        color: #040510;
+        font-family: 'Cinzel', serif;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-decoration: none;
+      ">Continue</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SQUARE_PAYMENT_LINK = 'https://square.link/u/PFMPBeqH';
+  const WEB_APP_BASE_URL = 'https://script.google.com/macros/s/AKfycbzRk3wluzdjE9OB_immK43wGKPk_g_L-Be1htv0vEW3CcJxu4lN5j8YeJVwxvBR1yPbPg/exec';
+
+  function getHowAreYouUrl(serverUrl) {
+    if (serverUrl) return serverUrl;
+    const base = (WEB_APP_BASE_URL || (window.location.origin + window.location.pathname)).split('?')[0];
+    return base + '?page=howareyou';
+  }
+
+  function switchMode(mode) {
+    const isCreate = mode === 'create';
+    document.getElementById('tabCreateBtn').classList.toggle('active', isCreate);
+    document.getElementById('tabLoginBtn').classList.toggle('active', !isCreate);
+    document.getElementById('createForm').classList.toggle('active', isCreate);
+    document.getElementById('loginForm').classList.toggle('active', !isCreate);
+    setStatus('Ready.', null, null, null, false);
+  }
+
+  function setStatus(message, type, linkUrl, linkLabel, isExternal) {
+    const box = document.getElementById('statusBox');
+    const textEl = document.getElementById('statusText');
+    const linkWrap = document.getElementById('actionLinkWrap');
+    const anchor = document.getElementById('actionLinkAnchor');
+
+    textEl.textContent = message;
+    box.classList.remove('status-ok', 'status-err');
+    if (type === 'ok') box.classList.add('status-ok');
+    if (type === 'err') box.classList.add('status-err');
+
+    if (linkUrl && linkLabel) {
+      anchor.href = linkUrl;
+      anchor.target = isExternal ? '_blank' : '_top';
+      anchor.textContent = linkLabel;
+      linkWrap.style.display = 'block';
+    } else {
+      anchor.href = '#';
+      linkWrap.style.display = 'none';
+    }
+  }
+
+  function openExternalUrl(url) {
+    if (!url) return;
+    const win = window.open(url, '_blank', 'noopener,noreferrer');
+    if (!win) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+  }
+
+  function navigateToAppRoute(url) {
+    if (!url) return;
+    try {
+      if (window.top && window.top.location) {
+        window.top.location.href = url;
+        return;
+      }
+    } catch (err) {
+      // Cross-origin frame fallback
+    }
+    window.location.href = url;
+  }
+
+  function handleCreateAccount(event) {
+    event.preventDefault();
+    const btn = document.getElementById('createSubmitBtn');
+    const payload = {
+      username: document.getElementById('createUsername').value,
+      password: document.getElementById('createPassword').value,
+      email: document.getElementById('createEmail').value
+    };
+
+    const hasPaymentLink = SQUARE_PAYMENT_LINK && !SQUARE_PAYMENT_LINK.includes('YOUR_SQUARE_PAYMENT_LINK');
+
+    btn.disabled = true;
+    setStatus('Checking uniqueness and creating account...', null, null, null, false);
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false;
+        if (res && res.ok) {
+          document.getElementById('createForm').reset();
+          if (hasPaymentLink) {
+            setStatus(res.message + ' Opening Square payment link...', 'ok', SQUARE_PAYMENT_LINK, 'Continue to Square Payment', true);
+            openExternalUrl(SQUARE_PAYMENT_LINK);
+          } else {
+            setStatus(res.message, 'ok', null, null, false);
+          }
+        } else {
+          setStatus((res && res.message) || 'Could not create account.', 'err', null, null, false);
+        }
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        setStatus('Error: ' + err.message, 'err', null, null, false);
+      })
+      .createAccount(payload);
+  }
+
+  function handleLogin(event) {
+    event.preventDefault();
+    const btn = document.getElementById('loginSubmitBtn');
+    const payload = {
+      username: document.getElementById('loginUsername').value,
+      password: document.getElementById('loginPassword').value
+    };
+
+    btn.disabled = true;
+    setStatus('Verifying credentials...', null, null, null, false);
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false;
+        if (res && res.ok) {
+          const targetUrl = getHowAreYouUrl(res.redirectUrl);
+          document.getElementById('loginForm').reset();
+          setStatus((res.message || 'Signed in.') + ' Opening Module...', 'ok', targetUrl, 'Open How Are You Today', false);
+          navigateToAppRoute(targetUrl);
+        } else {
+          setStatus((res && res.message) || 'Login failed.', 'err', null, null, false);
+        }
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        setStatus('Error: ' + err.message, 'err', null, null, false);
+      })
+      .loginUser(payload);
+  }
+</script>
+
+</body>
+</html>

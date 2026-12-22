@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    :root {
+      --gold-primary: #f5d77f;
+      --gold-dim: #c5a059;
+      --gold-glow: rgba(245, 215, 127, 0.4);
+      --bg-dark: #07060f;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+      width: 100%;
+      max-width: 960px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 18% 25%, rgba(67, 24, 110, 0.5) 0%, transparent 45%),
+        radial-gradient(circle at 82% 75%, rgba(13, 71, 105, 0.45) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(26, 11, 46, 0.8) 0%, transparent 70%),
+        radial-gradient(circle at 75% 20%, rgba(162, 44, 95, 0.25) 0%, transparent 40%);
+      font-family: 'Cormorant Garamond', serif;
+      color: #e2e8f0;
+    }
+
+    .portal-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 24px auto;
+}
+
+.nav-btn,
+.nav-btn-div {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, rgba(245, 215, 142, 0.14), rgba(4, 5, 16, 0.85));
+  color: var(--gold-primary);
+  border: 1px solid var(--gold-line);
+  border-radius: 6px;
+  padding: 10px 18px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 0 14px rgba(4, 5, 16, 0.6);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-btn:hover,
+.nav-btn:focus-visible,
+.nav-btn-div:hover,
+.nav-btn-div:focus-visible {
+  color: #fff6dc;
+  border-color: var(--gold-primary);
+  box-shadow: 0 0 18px var(--gold-glow), 0 0 28px var(--purple-glow);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.nav-btn.is-active,
+.nav-btn-div.is-active {
+  border-color: var(--gold-primary);
+  box-shadow: inset 0 0 12px var(--gold-glow), 0 0 16px var(--cyan-glow);
+}
+
+    /* Celestial Toolbar (~2x smaller than previous) */
+    #toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(10, 7, 24, 0.88);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      border-radius: 20px;
+      border: 1px solid rgba(245, 215, 127, 0.35);
+      box-shadow: 0 0 18px rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+    }
+
+    #toolbar button,
+    .interpretation-actions button {
+      background: transparent;
+      color: var(--gold-primary);
+      border: 1px solid rgba(245, 215, 127, 0.45);
+      padding: 7px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: all 0.2s ease;
+    }
+
+    #toolbar button:hover,
+    .interpretation-actions button:hover {
+      background: rgba(245, 215, 127, 0.16);
+      border-color: var(--gold-primary);
+      box-shadow: 0 0 10px var(--gold-glow);
+    }
+
+    #board {
+      width: 100%;
+      min-height: 540px;
+      position: relative;
+      border: 1px solid rgba(245, 215, 127, 0.2);
+      border-radius: 16px;
+      background: rgba(7, 6, 15, 0.45);
+      overflow: hidden;
+    }
+
+    /* PDF-compatible card proportions */
+    .card-wrapper {
+      position: absolute;
+      width: 160px;
+      height: 240px;
+      perspective: 1200px;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .card-wrapper:active {
+      cursor: grabbing;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+      border-radius: 10px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
+    }
+
+    .card-wrapper.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .card-down {
+      background: radial-gradient(circle at center, #17112c 0%, #090514 100%);
+      border: 1.5px solid var(--gold-dim);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .card-down-title {
+      font-family: 'Cinzel', serif;
+      font-size: 13px;
+      color: var(--gold-primary);
+      letter-spacing: 1px;
+      margin-top: 6px;
+    }
+
+    .card-down-label {
+      font-size: 11px;
+      color: #cbd5e1;
+      opacity: 0.85;
+    }
+
+    .card-up {
+      background: linear-gradient(170deg, #161226 0%, #0d0918 60%, #07050e 100%);
+      color: #e2e8f0;
+      transform: rotateY(180deg);
+      border: 1.5px solid var(--gold-dim);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .card-up-emblem {
+      width: 20px;
+      height: 20px;
+      margin-bottom: 4px;
+      opacity: 0.9;
+    }
+
+    .card-content {
+      font-size: 12.5px;
+      line-height: 1.38;
+      color: #e2e8f0;
+      overflow-y: auto;
+      flex-grow: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 4px;
+    }
+
+    .interpretation-panel {
+      margin-top: 14px;
+      width: 100%;
+      padding: 16px 20px;
+      background: rgba(10, 7, 24, 0.95);
+      border: 1.5px solid rgba(245, 215, 127, 0.55);
+      border-radius: 14px;
+      color: #f5e6c8;
+      font-size: 15px;
+      line-height: 1.55;
+      text-align: left;
+      display: none;
+    }
+
+    .interpretation-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+
+    #prPdfStatus {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--gold-primary);
+      text-align: center;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        color: #1b1d24;
+        max-width: 100%;
+      }
+      .ip-nav-bar,
+      #toolbar,
+      .interpretation-actions,
+      #prPdfStatus {
+        display: none;
+      }
+      #board {
+        border: none;
+        background: #ffffff;
+        overflow: visible;
+        min-height: 460px;
+      }
+      .card-face {
+        color: #1b1d24;
+        background: #ffffff;
+      }
+      .interpretation-panel {
+        display: block;
+        background: #ffffff;
+        color: #1b1d24;
+        border-color: #c5a059;
+      }
+    }
+  </style>
+</head>
+<body>
+       <?!= includeWithState_('PortalNav', { activePage: typeof activePage !== 'undefined' ? activePage : 'account' }); ?>
+
+
+  <div id="toolbar">
+    <button type="button" onclick="arrangeCards()">Align Constellation</button>
+    <button type="button" onclick="fetchAllCards()">Re-Draw All</button>
+    <button type="button" onclick="flipAll(false)">Veil All</button>
+    <button type="button" onclick="flipAll(true)">Reveal All</button>
+    <button type="button" onclick="requestPatternInterpretation()">Interpret Pattern</button>
+    <button type="button" onclick="downloadPatternPdf()">Download PDF</button>
+  </div>
+
+  <div id="board"></div>
+
+  <div class="interpretation-panel" id="patternInterpretationBox">
+    <div class="interpretation-actions">
+      <button type="button" onclick="downloadPatternPdf()">Save as PDF</button>
+      <button type="button" onclick="document.getElementById('patternInterpretationBox').style.display='none'">Close</button>
+    </div>
+    <div id="patternInterpretationText"></div>
+  </div>
+
+  <div id="prPdfStatus"></div>
+
+  <script>
+    (function() {
+      let highestZ = 10;
+      let cardElements = [];
+
+      function escapeHtml(value) {
+        return String(value || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      if (typeof window.ipDownloadPdfReading !== 'function') {
+        window.ipDownloadPdfReading = function(options) {
+          const opts = options || {};
+          const title = String(opts.title || 'Pattern Recognition — Interpretation').trim();
+          const narrative = String(opts.narrative || '').trim();
+          const subtitle = String(opts.subtitle || 'meditate, reflect, observe, research').trim();
+          const signOff = String(opts.signOff || 'With stillness and inquiry.').trim();
+          if (!narrative) return { ok: false, reason: 'empty' };
+
+          const stamp = new Date().toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+          });
+
+          const win = window.open('', '_blank', 'width=820,height=900');
+          if (!win) {
+            const safeHtml =
+              '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escapeHtml(title) + '</title>' +
+              '<style>body{font-family:Georgia,serif;margin:48px;color:#1b1d24;line-height:1.75;}' +
+              'h1{font-size:22px;border-bottom:1px solid #c5a059;padding-bottom:10px;}</style></head><body>' +
+              '<h1>' + escapeHtml(title) + '</h1>' +
+              '<div>' + escapeHtml(subtitle) + ' — ' + escapeHtml(stamp) + '</div>' +
+              '<p style="white-space:pre-line;">' + escapeHtml(narrative) + '</p>' +
+              '<p style="font-style:italic;margin-top:28px;">' + escapeHtml(signOff) + '</p></body></html>';
+            const blob = new Blob([safeHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Pattern-Recognition-Interpretation.html';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            return { ok: true, fallback: 'html' };
+          }
+
+          const doc = win.document;
+          doc.title = title;
+          doc.body.innerHTML = '';
+          doc.body.style.cssText = 'font-family:Georgia,serif;margin:48px;color:#1b1d24;line-height:1.75;';
+
+          const h1 = doc.createElement('h1');
+          h1.textContent = title;
+          h1.style.cssText = 'font-size:22px;margin:0 0 6px;border-bottom:1px solid #c5a059;padding-bottom:10px;';
+
+          const meta = doc.createElement('div');
+          meta.textContent = subtitle + ' · ' + stamp;
+          meta.style.cssText = 'font-size:12px;color:#6b5832;margin:8px 0 20px;';
+
+          const body = doc.createElement('p');
+          body.textContent = narrative;
+          body.style.cssText = 'white-space:pre-line;';
+
+          const sign = doc.createElement('p');
+          sign.textContent = signOff;
+          sign.style.cssText = 'margin-top:28px;font-style:italic;';
+
+          doc.body.append(h1, meta, body, sign);
+          win.focus();
+          win.print();
+          return { ok: true, fallback: 'print' };
+        };
+      }
+
+      function initNavLinks() {
+        const baseHref = (window.location.href || '').split('?')[0];
+        if (!baseHref || baseHref.indexOf('http') !== 0) return;
+        document.querySelectorAll('.ip-nav-link[data-page]').forEach(function(link) {
+          const page = link.getAttribute('data-page');
+          link.href = baseHref + '?page=' + encodeURIComponent(page);
+          link.addEventListener('click', function(ev) {
+            ev.preventDefault();
+            try {
+              if (window.top && window.top.location) {
+                window.top.location.href = link.href;
+                return;
+              }
+            } catch (e) {}
+            window.location.href = link.href;
+          });
+        });
+      }
+
+      function setPrStatus(msg) {
+        const el = document.getElementById('prPdfStatus');
+        if (el) el.textContent = msg || '';
+      }
+
+      window.ipToggleFullScreen = function() {
+        const target = document.documentElement;
+        if (!document.fullscreenElement && target.requestFullscreen) {
+          target.requestFullscreen().catch(function() {});
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(function() {});
+        }
+      };
+
+      const sacredGeometrySvg = `
+        <svg viewBox="0 0 120 120" width="76" height="76" fill="none" stroke="#f5d77f" stroke-width="1.1">
+          <circle cx="60" cy="60" r="52" stroke-opacity="0.65"/>
+          <circle cx="60" cy="60" r="34" stroke-opacity="0.5"/>
+          <polygon points="60,16 98,82 22,82" stroke-opacity="0.45"/>
+          <polygon points="60,104 22,38 98,38" stroke-opacity="0.45"/>
+          <circle cx="60" cy="60" r="4" fill="#f5d77f"/>
+        </svg>
+      `;
+
+      const topEmblemSvg = `
+        <svg class="card-up-emblem" viewBox="0 0 40 40" fill="none" stroke="#f5d77f" stroke-width="1.2">
+          <circle cx="20" cy="20" r="14" stroke-opacity="0.5"/>
+          <polygon points="20,10 23,20 20,30 17,20" fill="#f5d77f" stroke="none"/>
+        </svg>
+      `;
+
+      const defaultCategories = [
+        { id: 0, title: 'What', content: 'Aligning with the present signal.' },
+        { id: 1, title: 'Where', content: 'At the crossroads of intention.' },
+        { id: 2, title: 'When', content: 'In the unfolding cycle.' },
+        { id: 3, title: 'Why', content: 'To recognize the recurring pattern.' },
+        { id: 4, title: 'How', content: 'Through steady observation.' },
+        { id: 5, title: 'Specifics', content: 'Notice the smallest detail.' },
+        { id: 6, title: 'Action', content: 'Take one deliberate step.' },
+        { id: 7, title: 'Phases', content: 'Transitioning into clarity.' }
+      ];
+
+      function getScriptRunner() {
+        if (typeof google !== 'undefined' && google.script && google.script.run) {
+          return google.script.run;
+        }
+        if (window.parent && window.parent.google && window.parent.google.script && window.parent.google.script.run) {
+          return window.parent.google.script.run;
+        }
+        return null;
+      }
+
+      function fetchAllCards() {
+        const runner = getScriptRunner();
+        if (runner && typeof runner.getCardData === 'function') {
+          runner
+            .withSuccessHandler(renderCards)
+            .withFailureHandler(() => renderCards(defaultCategories))
+            .getCardData();
+        } else {
+          renderCards(defaultCategories);
+        }
+      }
+
+      function renderCards(cards) {
+        const board = document.getElementById('board');
+        if (!board) return;
+        board.innerHTML = '';
+        cardElements = [];
+
+        const list = (Array.isArray(cards) && cards.length > 0) ? cards : defaultCategories;
+
+        list.forEach((data) => {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'card-wrapper';
+          wrapper.dataset.title = data.title;
+
+          wrapper.innerHTML = `
+            <div class="card-inner">
+              <div class="card-face card-down">
+                ${sacredGeometrySvg}
+                <div class="card-down-title">${data.title}</div>
+                <div class="card-down-label">Reveal</div>
+              </div>
+              <div class="card-face card-up">
+                ${topEmblemSvg}
+                <div class="card-content">${data.content}</div>
+              </div>
+            </div>
+          `;
+
+          board.appendChild(wrapper);
+          cardElements.push(wrapper);
+          attachInteractions(wrapper);
+        });
+
+        arrangeCards();
+      }
+
+      function attachInteractions(card) {
+        let isDragging = false;
+        let startX, startY;
+        let initialLeft, initialTop;
+        let dragDistance = 0;
+
+        card.addEventListener('pointerdown', (e) => {
+          isDragging = true;
+          dragDistance = 0;
+          highestZ++;
+          card.style.zIndex = highestZ;
+          startX = e.clientX;
+          startY = e.clientY;
+          initialLeft = parseFloat(card.style.left) || 0;
+          initialTop = parseFloat(card.style.top) || 0;
+          card.setPointerCapture(e.pointerId);
+        });
+
+        card.addEventListener('pointermove', (e) => {
+          if (!isDragging) return;
+          const deltaX = e.clientX - startX;
+          const deltaY = e.clientY - startY;
+          dragDistance = Math.hypot(deltaX, deltaY);
+          card.style.left = `${initialLeft + deltaX}px`;
+          card.style.top = `${initialTop + deltaY}px`;
+        });
+
+        card.addEventListener('pointerup', (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          if (card.hasPointerCapture && card.hasPointerCapture(e.pointerId)) {
+            card.releasePointerCapture(e.pointerId);
+          }
+          if (dragDistance < 7) {
+            card.classList.toggle('flipped');
+          }
+        });
+      }
+
+      function arrangeCards() {
+        const board = document.getElementById('board');
+        const boardWidth = board ? board.clientWidth : 900;
+        const cardWidth = 160;
+        const gapX = 18;
+        const cols = Math.max(1, Math.min(4, Math.floor((boardWidth - 24) / (cardWidth + gapX))));
+        const totalRowWidth = cols * cardWidth + (cols - 1) * gapX;
+        const startX = Math.max(12, Math.floor((boardWidth - totalRowWidth) / 2));
+        const startY = 18;
+        const rowGap = 258;
+
+        cardElements.forEach((card, i) => {
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          card.style.left = `${startX + col * (cardWidth + gapX)}px`;
+          card.style.top = `${startY + row * rowGap}px`;
+        });
+
+        if (board) {
+          const rows = Math.ceil(cardElements.length / cols) || 2;
+          board.style.height = `${startY * 2 + rows * rowGap}px`;
+        }
+      }
+
+      function flipAll(reveal) {
+        cardElements.forEach(card => {
+          if (reveal) card.classList.add('flipped');
+          else card.classList.remove('flipped');
+        });
+      }
+
+      function collectCardSummary() {
+        const lines = cardElements.map(c => {
+          const title = c.dataset.title || 'Card';
+          const contentEl = c.querySelector('.card-content');
+          const text = contentEl ? contentEl.textContent.trim() : '';
+          return `${title}: ${text}`;
+        });
+        const interpEl = document.getElementById('patternInterpretationText');
+        const interp = interpEl ? interpEl.textContent.trim() : '';
+        return interp ? `${interp}\n\nDrawn Cards:\n${lines.join('\n')}` : lines.join('\n');
+      }
+
+      function requestPatternInterpretation() {
+        const box = document.getElementById('patternInterpretationBox');
+        const textEl = document.getElementById('patternInterpretationText');
+        if (!box || !textEl) return;
+
+        let targetCards = cardElements.filter(c => c.classList.contains('flipped'));
+        if (targetCards.length === 0) targetCards = cardElements;
+
+        const selectedCards = targetCards
+          .map(c => {
+            const content = c.querySelector('.card-content');
+            return content ? content.textContent.trim() : '';
+          })
+          .filter(text => text.length > 0 && !text.startsWith('No entries found'));
+
+        box.style.display = 'block';
+        setPrStatus('');
+
+        if (selectedCards.length < 3) {
+          textEl.textContent = 'Please reveal at least 3 cards to generate your pattern interpretation.';
+          return;
+        }
+
+        textEl.textContent = 'Synthesizing your pattern interpretation...';
+
+        const runner = getScriptRunner();
+        if (runner && typeof runner.getPatternInterpretation === 'function') {
+          runner
+            .withSuccessHandler(function(resultText) {
+              textEl.textContent = resultText;
+            })
+            .withFailureHandler(function(err) {
+              textEl.textContent = 'SERVER ERROR: ' + (err && err.message ? err.message : err);
+            })
+            .getPatternInterpretation({ selectedCards: selectedCards });
+        } else {
+          textEl.textContent = 'Preview mode: ' + selectedCards.length + ' cards ready for interpretation.';
+        }
+      }
+
+      function downloadPatternPdf() {
+        const narrative = collectCardSummary().trim();
+        if (!narrative) {
+          setPrStatus('Draw or reveal cards before downloading PDF.');
+          return;
+        }
+
+        const res = window.ipDownloadPdfReading({
+          title: 'Pattern Recognition — Interpretation',
+          narrative: narrative
+        });
+
+        if (!res || !res.ok) {
+          setPrStatus('Draw or reveal cards before downloading PDF.');
+        } else if (res.fallback === 'html') {
+          setPrStatus('Pop-up blocked; downloaded an HTML letter file instead.');
+        } else {
+          setPrStatus('Choose "Save as PDF" in the print dialog to download.');
+        }
+      }
+
+      window.arrangeCards = arrangeCards;
+      window.fetchAllCards = fetchAllCards;
+      window.flipAll = flipAll;
+      window.requestPatternInterpretation = requestPatternInterpretation;
+      window.downloadPatternPdf = downloadPatternPdf;
+
+      window.addEventListener('resize', arrangeCards);
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function() {
+          initNavLinks();
+          fetchAllCards();
+        });
+      } else {
+        initNavLinks();
+        fetchAllCards();
+      }
+    })();
+ 
+</script>
+</body>
+</html>

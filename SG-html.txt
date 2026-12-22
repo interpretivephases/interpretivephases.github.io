@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Intuitive Phase Matrix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-void: #040510;
+    --gold-primary: #f5d78e;
+    --gold-dim: #c99a4e;
+    --gold-line: rgba(224, 185, 114, 0.45);
+    --gold-glow: rgba(245, 215, 142, 0.35);
+    --purple-glow: rgba(194, 95, 255, 0.22);
+    --cyan-glow: rgba(110, 242, 255, 0.16);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 28px 18px 44px;
+    min-height: 100vh;
+    background-color: var(--bg-void);
+    background-image:
+      radial-gradient(ellipse at 50% 8%, rgba(245, 215, 142, 0.12), transparent 45%),
+      radial-gradient(circle at 15% 28%, var(--cyan-glow), transparent 40%),
+      radial-gradient(circle at 85% 35%, var(--purple-glow), transparent 45%),
+      linear-gradient(160deg, #020308 0%, #070e28 52%, #150622 100%);
+    color: #f7e7c4;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    text-align: center;
+  }
+
+    .portal-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 24px auto;
+}
+
+.nav-btn,
+.nav-btn-div {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, rgba(245, 215, 142, 0.14), rgba(4, 5, 16, 0.85));
+  color: var(--gold-primary);
+  border: 1px solid var(--gold-line);
+  border-radius: 6px;
+  padding: 10px 18px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 0 14px rgba(4, 5, 16, 0.6);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-btn:hover,
+.nav-btn:focus-visible,
+.nav-btn-div:hover,
+.nav-btn-div:focus-visible {
+  color: #fff6dc;
+  border-color: var(--gold-primary);
+  box-shadow: 0 0 18px var(--gold-glow), 0 0 28px var(--purple-glow);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.nav-btn.is-active,
+.nav-btn-div.is-active {
+  border-color: var(--gold-primary);
+  box-shadow: inset 0 0 12px var(--gold-glow), 0 0 16px var(--cyan-glow);
+}
+
+
+  .matrix-shell {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 28px 22px;
+    border: 1px solid var(--gold-line);
+    border-radius: 18px;
+    background: rgba(4, 5, 16, 0.78);
+    box-shadow: 0 0 35px rgba(0, 0, 0, 0.85), inset 0 0 28px rgba(224, 185, 114, 0.08);
+  }
+
+  .matrix-title {
+    margin: 0 0 8px;
+    font-family: 'Cinzel', serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: var(--gold-primary);
+    text-shadow: 0 0 18px var(--gold-glow), 0 0 30px var(--purple-glow);
+  }
+
+  .matrix-subtitle {
+    margin: 0 0 24px;
+    font-size: 19px;
+    color: #e6d4b0;
+  }
+
+  .emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    max-width: 520px;
+    margin: 0 auto 26px;
+  }
+
+  .emoji-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 62px;
+    padding: 10px 14px;
+    font-size: 30px;
+    line-height: 1;
+    color: #ffffff;
+    background: rgba(13, 18, 38, 0.88);
+    border: 1px solid var(--gold-line);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .emoji-btn:hover,
+  .emoji-btn:focus-visible {
+    transform: translateY(-2px);
+    border-color: var(--gold-primary);
+    background: rgba(24, 32, 66, 0.95);
+    box-shadow: 0 0 16px var(--gold-glow);
+    outline: none;
+  }
+
+  .emoji-btn.active {
+    border-color: var(--gold-primary);
+    background: rgba(245, 215, 142, 0.16);
+    box-shadow: 0 0 20px var(--gold-glow);
+  }
+
+  .synthesis-box {
+    max-width: 660px;
+    margin: 0 auto 22px;
+    padding: 20px 22px;
+    text-align: left;
+    border: 1px solid var(--gold-line);
+    border-radius: 14px;
+    background: rgba(7, 10, 24, 0.92);
+    box-shadow: inset 0 0 20px rgba(224, 185, 114, 0.06);
+  }
+
+  .synthesis-label {
+    margin: 0 0 10px;
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold-primary);
+  }
+
+  .synthesis-output {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.65;
+    color: #f7e7c4;
+    word-break: break-word;
+  }
+
+  /* PDF Letter Document Styling */
+  .pdf-letter-doc {
+    max-width: 660px;
+    margin: 22px auto 0;
+    padding: 28px 30px;
+    text-align: left;
+    background: #fbf8f1;
+    color: #1b1d24;
+    border: 1px solid var(--gold-dim);
+    border-radius: 12px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  .pdf-letter-header {
+    border-bottom: 1px solid rgba(201, 154, 78, 0.65);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+
+  .pdf-letter-title {
+    margin: 0 0 4px;
+    font-family: 'Cinzel', serif;
+    font-size: 20px;
+    color: #11131a;
+    letter-spacing: 1px;
+  }
+
+  .pdf-letter-subtitle {
+    margin: 0;
+    font-size: 13px;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: #6b5832;
+  }
+
+  .pdf-letter-body {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.75;
+    color: #1f222b;
+  }
+
+  .gold-glow-btn {
+    background: linear-gradient(135deg, #d4af37, #f5d78e);
+    color: #0b0e1a;
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border: 1px solid #f5d78e;
+    border-radius: 999px;
+    padding: 12px 28px;
+    cursor: pointer;
+    box-shadow: 0 0 18px rgba(245, 215, 142, 0.55), 0 0 36px rgba(212, 175, 55, 0.28);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .gold-glow-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 26px rgba(245, 215, 142, 0.8), 0 0 48px rgba(212, 175, 55, 0.45);
+  }
+
+  .gold-glow-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 480px) {
+    .matrix-title {
+      font-size: 22px;
+      letter-spacing: 2px;
+    }
+    .emoji-btn {
+      min-height: 56px;
+      font-size: 26px;
+    }
+    .synthesis-output,
+    .pdf-letter-body {
+      font-size: 17px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<?!= includeWithState_('PortalNav', { activePage: typeof activePage !== 'undefined' ? activePage : 'account' }); ?>
+
+<button type="button" class="emoji-btn" data-emoji="😀" data-sources='[{"tab":"Self Love","cols":[1,12]},{"tab":"Prosperity","cols":[1,7]},{"tab":"Heart","cols":[6,7]}]'>😀</button>
+
+
+
+<div class="matrix-shell">
+  <h1 class="matrix-title">How are you feeling?</h1>
+  <p class="matrix-subtitle">Select an emoji to reveal your alignment message.</p>
+
+  <div class="emoji-grid" id="emojiGrid">
+    <!-- Row 1 -->
+    <button type="button" class="emoji-btn" data-emoji="😀" data-sources='[{"tab":"Self Love","cols":[1,12]},{"tab":"Prosperity","cols":[1,7]},{"tab":"Heart","cols":[6,7]}]'>😀</button>
+    <button type="button" class="emoji-btn" data-emoji="😔" data-sources='[{"tab":"Who","cols":[8,1]},{"tab":"Why","cols":[2,12]},{"tab":"Guiding Forces","cols":[5,8]}]'>😔</button>
+    <!-- Row 2 -->
+    <button type="button" class="emoji-btn" data-emoji="🤕" data-sources='[{"tab":"Who","cols":[6,1]},{"tab":"Why","cols":[6,10]},{"tab":"Support","cols":[8,10]}]'>🤕</button>
+    <button type="button" class="emoji-btn" data-emoji="🤒" data-sources='[{"tab":"Who","cols":[6,1]},{"tab":"Why","cols":[6,4]},{"tab":"Support","cols":[8,6]}]'>🤒</button>
+    <!-- Row 3 -->
+    <button type="button" class="emoji-btn" data-emoji="😮‍💨" data-sources='[{"tab":"Who","cols":[4,10]},{"tab":"Specifics","cols":[6,7]},{"tab":"Abundance","cols":[6,10]}]'>😮‍💨</button>
+    <button type="button" class="emoji-btn" data-emoji="😠" data-sources='[{"tab":"Who","cols":[8,1]},{"tab":"What","cols":[3,11]},{"tab":"Support","cols":[10,11]}]'>😠</button>
+    <!-- Row 4 -->
+    <button type="button" class="emoji-btn" data-emoji="👽" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>👽</button>
+    <button type="button" class="emoji-btn" data-emoji="❤️‍🩹" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>❤️‍🩹</button>
+    <!-- Row 5 -->
+    <button type="button" class="emoji-btn" data-emoji="💘" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>💘</button>
+    <button type="button" class="emoji-btn" data-emoji="🫦" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🫦</button>
+    <!-- Row 6 -->
+    <button type="button" class="emoji-btn" data-emoji="👅" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>👅</button>
+    <button type="button" class="emoji-btn" data-emoji="🤺" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🤺</button>
+    <!-- Row 7 -->
+    <button type="button" class="emoji-btn" data-emoji="💃" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>💃</button>
+    <button type="button" class="emoji-btn" data-emoji="🧟" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🧟</button>
+    <!-- Row 8 -->
+    <button type="button" class="emoji-btn" data-emoji="🏋️" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🏋️</button>
+    <button type="button" class="emoji-btn" data-emoji="🤸" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🤸</button>
+    <!-- Row 9 -->
+    <button type="button" class="emoji-btn" data-emoji="💏" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>💏</button>
+    <button type="button" class="emoji-btn" data-emoji="👨‍👩‍👧" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>👨‍👩‍👧</button>
+    <!-- Row 10 -->
+    <button type="button" class="emoji-btn" data-emoji="🍿" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🍿</button>
+    <button type="button" class="emoji-btn" data-emoji="🥂" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🥂</button>
+    <!-- Row 11 -->
+    <button type="button" class="emoji-btn" data-emoji="🍽️" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🍽️</button>
+    <button type="button" class="emoji-btn" data-emoji="🏝️" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🏝️</button>
+    <!-- Row 12 -->
+    <button type="button" class="emoji-btn" data-emoji="🏕️" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🏕️</button>
+    <button type="button" class="emoji-btn" data-emoji="💈" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>💈</button>
+    <!-- Row 13 -->
+    <button type="button" class="emoji-btn" data-emoji="✈️" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>✈️</button>
+    <button type="button" class="emoji-btn" data-emoji="🛵" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🛵</button>
+    <!-- Row 14 -->
+    <button type="button" class="emoji-btn" data-emoji="🚑" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🚑</button>
+    <button type="button" class="emoji-btn" data-emoji="🛶" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🛶</button>
+    <!-- Row 15 -->
+    <button type="button" class="emoji-btn" data-emoji="🛸" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🛸</button>
+    <button type="button" class="emoji-btn" data-emoji="🕰️" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🕰️</button>
+    <!-- Row 16 -->
+    <button type="button" class="emoji-btn" data-emoji="⭐" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>⭐</button>
+    <button type="button" class="emoji-btn" data-emoji="🌞" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🌞</button>
+    <!-- Row 17 -->
+    <button type="button" class="emoji-btn" data-emoji="🌧️" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🌧️</button>
+    <button type="button" class="emoji-btn" data-emoji="❄️" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>❄️</button>
+    <!-- Row 18 -->
+    <button type="button" class="emoji-btn" data-emoji="🔮" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🔮</button>
+    <button type="button" class="emoji-btn" data-emoji="🎰" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🎰</button>
+    <!-- Row 19 -->
+    <button type="button" class="emoji-btn" data-emoji="🎏" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🎏</button>
+    <button type="button" class="emoji-btn" data-emoji="🎨" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🎨</button>
+    <!-- Row 20 -->
+    <button type="button" class="emoji-btn" data-emoji="🎭" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🎭</button>
+    <button type="button" class="emoji-btn" data-emoji="🎮" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🎮</button>
+    <!-- Row 21 -->
+    <button type="button" class="emoji-btn" data-emoji="🎱" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🎱</button>
+    <button type="button" class="emoji-btn" data-emoji="🪇" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🪇</button>
+    <!-- Row 22 -->
+    <button type="button" class="emoji-btn" data-emoji="💄" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>💄</button>
+    <button type="button" class="emoji-btn" data-emoji="💍" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>💍</button>
+    <!-- Row 23 -->
+    <button type="button" class="emoji-btn" data-emoji="📷" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>📷</button>
+    <button type="button" class="emoji-btn" data-emoji="🕯️" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🕯️</button>
+    <!-- Row 24 -->
+    <button type="button" class="emoji-btn" data-emoji="📧" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>📧</button>
+    <button type="button" class="emoji-btn" data-emoji="📅" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>📅</button>
+    <!-- Row 25 -->
+    <button type="button" class="emoji-btn" data-emoji="📚" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>📚</button>
+    <button type="button" class="emoji-btn" data-emoji="🎶" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🎶</button>
+    <!-- Row 26 -->
+    <button type="button" class="emoji-btn" data-emoji="🔕" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🔕</button>
+    <button type="button" class="emoji-btn" data-emoji="❓" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>❓</button>
+    <!-- Row 27 -->
+    <button type="button" class="emoji-btn" data-emoji="♻️" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>♻️</button>
+    <button type="button" class="emoji-btn" data-emoji="🔱" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>🔱</button>
+    <!-- Row 28 -->
+    <button type="button" class="emoji-btn" data-emoji="⚕️" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>⚕️</button>
+    <button type="button" class="emoji-btn" data-emoji="📴" data-sources='[{"tab":"Abundance","cols":[7,11]},{"tab":"Wealth","cols":[6,10]},{"tab":"Support","cols":[10,11]}]'>📴</button>
+  </div>
+</div>
+
+  <div class="synthesis-box">
+    <div class="synthesis-label" id="synthesisLabel">THE ALIGNING (SYNTHESIS)</div>
+    <p class="synthesis-output" id="synthesisOutput">Click any emoji above to invoke its alignment narrative...</p>
+  </div>
+
+  <button type="button" id="saveReadingBtn" class="gold-glow-btn" onclick="downloadReading()">
+  Download Reading
+</button>
+  <div id="saveReadingStatus" style="margin-top: 12px; font-size: 16px; color: var(--gold-primary);"></div>
+
+  <div id="pdfLetterDocument" class="pdf-letter-doc">
+    <div class="pdf-letter-header">
+      <h2 class="pdf-letter-title" id="pdfLetterTitle">Daily Reflection Interpretation</h2>
+      <p class="pdf-letter-subtitle">meditate, reflect, observe, research</p>
+    </div>
+    <p class="pdf-letter-body" id="pdfLetterBody">Your narrative letter will appear here once an emoji is selected.</p>
+  </div>
+</div>
+
+<script>
+  
+(function() {
+  let currentNarrative = '';
+  let currentEmoji = '';
+
+  function setReadingStatus(message) {
+    const statusEl = document.getElementById('saveReadingStatus');
+    if (statusEl) statusEl.textContent = message;
+  }
+
+  function syncPdfPanel(narrative, emoji) {
+    const panelBody = document.getElementById('pdfPanelBody');
+    const panelTitle = document.getElementById('pdfPanelTitle');
+    if (panelBody) panelBody.textContent = narrative;
+    if (panelTitle) {
+      panelTitle.textContent = (emoji ? emoji + ' ' : '') + 'Daily Reflection Interpretation';
+    }
+  }
+
+  function fetchMessage(buttonEl, emoji, sources) {
+    const root = buttonEl && buttonEl.closest ? (buttonEl.closest('.matrix-shell') || document) : document;
+    root.querySelectorAll('.emoji-btn').forEach(function(btn) {
+      btn.classList.remove('active');
+    });
+    if (buttonEl) buttonEl.classList.add('active');
+
+    currentEmoji = emoji || '';
+    currentNarrative = '';
+
+    const labelEl = document.getElementById('synthesisLabel');
+    const outputEl = document.getElementById('synthesisOutput');
+    const letterBodyEl = document.getElementById('pdfLetterBody');
+
+    if (labelEl) labelEl.textContent = 'THE ALIGNING (SYNTHESIS) — ' + currentEmoji;
+    if (outputEl) outputEl.textContent = 'Weaving narrative from spreadsheet...';
+    if (letterBodyEl) letterBodyEl.textContent = 'Preparing your letter...';
+    syncPdfPanel('Preparing your letter...', currentEmoji);
+    setReadingStatus('');
+
+    if (!window.google || !google.script || !google.script.run) {
+      const msg = 'Apps Script runtime unavailable.';
+      if (outputEl) outputEl.textContent = msg;
+      if (letterBodyEl) letterBodyEl.textContent = msg;
+      syncPdfPanel(msg, currentEmoji);
+      return;
+    }
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        if (!result || result.error || !result.narrative) {
+          const errMsg = (result && result.error) ? result.error : 'No data found for this selection.';
+          if (outputEl) outputEl.textContent = errMsg;
+          if (letterBodyEl) letterBodyEl.textContent = errMsg;
+          syncPdfPanel(errMsg, currentEmoji);
+          return;
+        }
+        currentNarrative = String(result.narrative);
+        if (outputEl) outputEl.textContent = currentNarrative;
+        if (letterBodyEl) letterBodyEl.textContent = currentNarrative;
+        syncPdfPanel(currentNarrative, currentEmoji);
+      })
+      .withFailureHandler(function(err) {
+        const detail = err && err.message ? err.message : String(err || 'Unknown error');
+        const msg = 'No data found for this selection. (' + detail + ')';
+        if (outputEl) outputEl.textContent = msg;
+        if (letterBodyEl) letterBodyEl.textContent = msg;
+        syncPdfPanel(msg, currentEmoji);
+      })
+      .getMatrixMessage(sources);
+  }
+
+  function downloadReading() {
+    const letterBodyEl = document.getElementById('pdfLetterBody');
+    const panelBodyEl = document.getElementById('pdfPanelBody');
+    const domText = (letterBodyEl && letterBodyEl.textContent.trim())
+      || (panelBodyEl && panelBodyEl.textContent.trim())
+      || '';
+    const narrative = (currentNarrative || domText || '').trim();
+
+    if (
+      !narrative ||
+      narrative === 'Your narrative letter will appear here once an emoji is selected.' ||
+      narrative === 'Select a reading to preview and download as PDF.' ||
+      narrative === 'Preparing your letter...'
+    ) {
+      setReadingStatus('Select an emoji to generate a reading before downloading.');
+      return;
+    }
+
+    const title = (currentEmoji ? currentEmoji + ' ' : '') + 'Daily Reflection Interpretation';
+
+    if (typeof window.ipDownloadPdfReading === 'function') {
+      const res = window.ipDownloadPdfReading({ title: title, narrative: narrative });
+      if (res && res.fallback === 'html') {
+        setReadingStatus('Pop-up blocked; downloaded an HTML letter file instead.');
+      } else {
+        setReadingStatus('Choose "Save as PDF" in the print dialog to download.');
+      }
+      return;
+    }
+
+    const win = window.open('', '_blank', 'width=820,height=900');
+    if (!win) {
+      setReadingStatus('Pop-up blocked. Allow pop-ups to save your reading as PDF.');
+      return;
+    }
+
+    const stamp = new Date().toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+    const doc = win.document;
+    doc.title = title;
+    doc.body.innerHTML = '';
+    doc.body.style.cssText = 'font-family:Georgia,serif;margin:56px 64px;color:#1b1d24;line-height:1.8;';
+
+    const h1 = doc.createElement('h1');
+    h1.textContent = title;
+    h1.style.cssText = 'font-size:24px;margin:0 0 6px;border-bottom:1px solid #c99a4e;padding-bottom:12px;';
+
+    const sub = doc.createElement('div');
+    sub.textContent = 'meditate, reflect, observe, research';
+    sub.style.cssText = 'font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#6b5832;margin:8px 0 20px;';
+
+    const dateEl = doc.createElement('div');
+    dateEl.textContent = stamp;
+    dateEl.style.cssText = 'font-size:13px;color:#555;margin-bottom:24px;';
+
+    const body = doc.createElement('p');
+    body.textContent = narrative;
+    body.style.cssText = 'white-space:pre-line;';
+
+    const signOff = doc.createElement('p');
+    signOff.textContent = 'With stillness and inquiry.';
+    signOff.style.cssText = 'margin-top:36px;font-style:italic;';
+
+    doc.body.append(h1, sub, dateEl, body, signOff);
+    win.focus();
+    win.print();
+    setReadingStatus('Choose "Save as PDF" in the print dialog to download.');
+  }
+
+  function bindEmojiDelegation() {
+    const grid = document.getElementById('emojiGrid');
+    if (!grid || grid.dataset.ipDelegated === 'true') return;
+    grid.dataset.ipDelegated = 'true';
+
+    grid.addEventListener('click', function(event) {
+      const btn = event.target && event.target.closest ? event.target.closest('.emoji-btn') : null;
+      if (!btn || !grid.contains(btn)) return;
+      const rawSources = btn.getAttribute('data-sources');
+      if (!rawSources) return;
+      try {
+        const sources = JSON.parse(rawSources);
+        const emoji = btn.getAttribute('data-emoji') || btn.textContent.trim();
+        fetchMessage(btn, emoji, sources);
+      } catch (err) {
+        console.error('Failed to parse data-sources:', err);
+      }
+    });
+  }
+
+  window.fetchMessage = fetchMessage;
+  window.downloadReading = downloadReading;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindEmojiDelegation);
+  } else {
+    bindEmojiDelegation();
+  }
+})();
+
+</script>
+
+</body>
+</html>

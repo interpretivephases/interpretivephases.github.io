@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Phase Matrix</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #030511;
+      --gold-primary: #f5d78e;
+      --gold-soft: rgba(245, 215, 142, 0.45);
+      --gold-glow: rgba(245, 215, 142, 0.34);
+      --nebula-purple: rgba(168, 72, 235, 0.24);
+      --nebula-cyan: rgba(72, 215, 255, 0.16);
+      --text-parchment: #f7ebd2;
+      --text-muted: #d6c49e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px 12px 40px;
+      min-height: 100vh;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 50% 25%, rgba(245, 215, 142, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 18% 30%, var(--nebula-cyan) 0%, transparent 45%),
+        radial-gradient(circle at 82% 32%, var(--nebula-purple) 0%, transparent 46%),
+        linear-gradient(160deg, #02040c 0%, #070e29 52%, #140624 100%);
+      color: var(--text-parchment);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .portal-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 24px auto;
+}
+
+.nav-btn,
+.nav-btn-div {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, rgba(245, 215, 142, 0.14), rgba(4, 5, 16, 0.85));
+  color: var(--gold-primary);
+  border: 1px solid var(--gold-line);
+  border-radius: 6px;
+  padding: 10px 18px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 0 14px rgba(4, 5, 16, 0.6);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-btn:hover,
+.nav-btn:focus-visible,
+.nav-btn-div:hover,
+.nav-btn-div:focus-visible {
+  color: #fff6dc;
+  border-color: var(--gold-primary);
+  box-shadow: 0 0 18px var(--gold-glow), 0 0 28px var(--purple-glow);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.nav-btn.is-active,
+.nav-btn-div.is-active {
+  border-color: var(--gold-primary);
+  box-shadow: inset 0 0 12px var(--gold-glow), 0 0 16px var(--cyan-glow);
+}
+
+    /* ~2x narrower PDF-compatible shell */
+    .tpm-shell {
+      width: 100%;
+      max-width: 740px;
+      padding: 18px 16px;
+      border: 1.5px solid var(--gold-soft);
+      border-radius: 18px;
+      background: rgba(4, 7, 20, 0.84);
+      box-shadow: 0 0 36px rgba(0, 0, 0, 0.85), inset 0 0 24px rgba(245, 215, 142, 0.08);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      text-align: center;
+      font-family: 'Cinzel', serif;
+      font-size: 1.45rem;
+      letter-spacing: 2.5px;
+      color: var(--gold-primary);
+      text-shadow: 0 0 16px var(--gold-glow);
+    }
+
+    p.subtitle {
+      margin: 0 0 14px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .sticky-control-panel {
+      position: sticky;
+      top: 8px;
+      z-index: 900;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      border: 1px solid var(--gold-soft);
+      border-radius: 14px;
+      background: rgba(6, 10, 26, 0.96);
+      backdrop-filter: blur(10px);
+      text-align: center;
+    }
+
+    .tpm-meta-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      letter-spacing: 1px;
+      color: var(--gold-primary);
+    }
+
+    .tpm-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      min-height: 28px;
+      margin-bottom: 10px;
+    }
+
+    .tpm-chip {
+      padding: 4px 10px;
+      border: 1px solid var(--gold-soft);
+      border-radius: 999px;
+      background: rgba(14, 20, 46, 0.92);
+      color: var(--text-parchment);
+      font-size: 0.78rem;
+      max-width: 240px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .tpm-shell button {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-primary);
+      font-family: 'Cinzel', serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: #050714;
+      background: linear-gradient(135deg, #f8df9c 0%, #c99a4e 100%);
+    }
+
+    .tpm-shell button.secondary {
+      color: var(--gold-primary);
+      background: rgba(12, 18, 44, 0.92);
+      border-color: var(--gold-soft);
+    }
+
+    .tpm-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+    }
+
+    .tpm-card {
+      padding: 12px 10px;
+      min-height: 96px;
+      border: 1px solid var(--gold-soft);
+      border-radius: 12px;
+      background: radial-gradient(circle at top, rgba(27, 31, 68, 0.92) 0%, rgba(7, 10, 26, 0.96) 100%);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .tpm-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--gold-primary);
+    }
+
+    .tpm-card.selected {
+      border-color: var(--gold-primary);
+      box-shadow: 0 0 14px var(--gold-glow);
+      background: radial-gradient(circle at top, rgba(64, 48, 22, 0.92) 0%, rgba(12, 15, 34, 0.98) 100%);
+    }
+
+    .tpm-moon {
+      font-size: 1.6rem;
+      line-height: 1;
+      color: var(--gold-primary);
+    }
+
+    .tpm-card-phrase {
+      font-size: 0.85rem;
+      line-height: 1.35;
+      color: var(--text-parchment);
+    }
+
+    #tpmReadingOutput {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border: 1px solid var(--gold-soft);
+      border-radius: 12px;
+      background: rgba(6, 10, 26, 0.94);
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--text-parchment);
+      display: none;
+    }
+
+    #tpmStatus {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--gold-primary);
+      min-height: 18px;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        color: #1b1d24;
+        padding: 0;
+      }
+      .ip-nav-bar,
+      .btn-row,
+      .tpm-grid,
+      #tpmStatus {
+        display: none;
+      }
+      .tpm-shell {
+        max-width: 100%;
+        border: none;
+        box-shadow: none;
+        background: #ffffff;
+        color: #1b1d24;
+      }
+      #tpmReadingOutput {
+        display: block;
+        background: #ffffff;
+        color: #1b1d24;
+        border-color: #c99a4e;
+      }
+    }
+  </style>
+</head>
+<body>
+           <?!= includeWithState_('PortalNav', { activePage: typeof activePage !== 'undefined' ? activePage : 'account' }); ?>
+
+  <div class="tpm-shell" id="tpmShell">
+    <h1>THE PHASE MATRIX</h1>
+    <p class="subtitle">Please allow a few seconds for the cards to load. Meditate on your circumstnace.</p>
+
+    <div class="sticky-control-panel">
+      <div class="tpm-meta-row">
+        <span id="tpmSelectedCounter">Selected: 0 / 10-20 cards</span>
+        <span>REFERENCE CARDS (REVEALED)</span>
+        <button type="button" class="secondary" onclick="tpmClearReference()">CLEAR REFERENCE</button>
+      </div>
+      <div class="tpm-chips" id="tpmReferenceChips"></div>
+      <div class="btn-row">
+        <button type="button" onclick="tpmDraw100()">RE-DRAW 100</button>
+        <button type="button" onclick="tpmShuffleCards()">Shuffle</button>
+        <button type="button" class="secondary" onclick="tpmClearAll()">Clear</button>
+        <button type="button" onclick="tpmGenerateReading()"> Get Interpretation</button>
+        <button type="button" onclick="tpmDownloadPdf()">DOWNLOAD PDF</button>
+      </div>
+    </div>
+
+    <div class="tpm-grid" id="tpmCardGrid"></div>
+    <div id="tpmReadingOutput"></div>
+    <div id="tpmStatus"></div>
+  </div>
+
+  <script>
+    (function() {
+      const MIN_CARDS = 10;
+      const MAX_CARDS = 20;
+      let tpmCards = [];
+      let tpmSelected = [];
+
+      function escapeHtml(value) {
+        return String(value || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      if (typeof window.ipDownloadPdfReading !== 'function') {
+        window.ipDownloadPdfReading = function(options) {
+          const opts = options || {};
+          const title = String(opts.title || 'The Phase Matrix — Interpretation').trim();
+          const narrative = String(opts.narrative || '').trim();
+          const subtitle = String(opts.subtitle || 'meditate, reflect, observe, research').trim();
+          const signOff = String(opts.signOff || 'With stillness and inquiry.').trim();
+          if (!narrative) return { ok: false, reason: 'empty' };
+
+          const stamp = new Date().toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+          });
+
+          const win = window.open('', '_blank', 'width=820,height=900');
+          if (!win) {
+            const safeHtml =
+              '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escapeHtml(title) + '</title>' +
+              '<style>body{font-family:Georgia,serif;margin:48px;color:#1b1d24;line-height:1.75;}' +
+              'h1{font-size:22px;border-bottom:1px solid #c99a4e;padding-bottom:10px;}</style></head><body>' +
+              '<h1>' + escapeHtml(title) + '</h1>' +
+              '<div>' + escapeHtml(subtitle) + ' — ' + escapeHtml(stamp) + '</div>' +
+              '<p style="white-space:pre-line;">' + escapeHtml(narrative) + '</p>' +
+              '<p style="font-style:italic;margin-top:28px;">' + escapeHtml(signOff) + '</p></body></html>';
+            const blob = new Blob([safeHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Phase-Matrix-Reading.html';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            return { ok: true, fallback: 'html' };
+          }
+
+          const doc = win.document;
+          doc.title = title;
+          doc.body.innerHTML = '';
+          doc.body.style.cssText = 'font-family:Georgia,serif;margin:48px;color:#1b1d24;line-height:1.75;';
+
+          const h1 = doc.createElement('h1');
+          h1.textContent = title;
+          h1.style.cssText = 'font-size:22px;margin:0 0 6px;border-bottom:1px solid #c99a4e;padding-bottom:10px;';
+
+          const meta = doc.createElement('div');
+          meta.textContent = subtitle + ' · ' + stamp;
+          meta.style.cssText = 'font-size:12px;color:#6b5832;margin:8px 0 20px;';
+
+          const body = doc.createElement('p');
+          body.textContent = narrative;
+          body.style.cssText = 'white-space:pre-line;';
+
+          const sign = doc.createElement('p');
+          sign.textContent = signOff;
+          sign.style.cssText = 'margin-top:28px;font-style:italic;';
+
+          doc.body.append(h1, meta, body, sign);
+          win.focus();
+          win.print();
+          return { ok: true, fallback: 'print' };
+        };
+      }
+
+      function initNavLinks() {
+        const baseHref = (window.location.href || '').split('?')[0];
+        if (!baseHref || baseHref.indexOf('http') !== 0) return;
+        document.querySelectorAll('.ip-nav-link[data-page]').forEach(function(link) {
+          const page = link.getAttribute('data-page');
+          link.href = baseHref + '?page=' + encodeURIComponent(page);
+          link.addEventListener('click', function(ev) {
+            ev.preventDefault();
+            try {
+              if (window.top && window.top.location) {
+                window.top.location.href = link.href;
+                return;
+              }
+            } catch (e) {}
+            window.location.href = link.href;
+          });
+        });
+      }
+
+      window.ipToggleFullScreen = function() {
+        const target = document.getElementById('tpmShell') || document.documentElement;
+        if (!document.fullscreenElement && target.requestFullscreen) {
+          target.requestFullscreen().catch(function() {});
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(function() {});
+        }
+      };
+
+      function setTpmStatus(msg) {
+        const el = document.getElementById('tpmStatus');
+        if (el) el.textContent = msg || '';
+      }
+
+      function getRunner() {
+        if (typeof google !== 'undefined' && google.script && google.script.run) return google.script.run;
+        if (window.parent && window.parent.google && window.parent.google.script && window.parent.google.script.run) {
+          return window.parent.google.script.run;
+        }
+        return null;
+      }
+
+      function renderGrid() {
+        const grid = document.getElementById('tpmCardGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        tpmCards.forEach(function(card) {
+          const el = document.createElement('div');
+          const isSelected = tpmSelected.some(function(s) { return s.id === card.id; });
+          el.className = 'tpm-card' + (isSelected ? ' selected' : '');
+
+          if (card.revealed) {
+            const phraseEl = document.createElement('div');
+            phraseEl.className = 'tpm-card-phrase';
+            phraseEl.textContent = card.phrase;
+            el.appendChild(phraseEl);
+          } else {
+            const moonEl = document.createElement('div');
+            moonEl.className = 'tpm-moon';
+            moonEl.textContent = '☾';
+            el.appendChild(moonEl);
+          }
+
+          el.onclick = function() {
+            card.revealed = true;
+            const existingIdx = tpmSelected.findIndex(function(s) { return s.id === card.id; });
+
+            if (existingIdx !== -1) {
+              tpmSelected.splice(existingIdx, 1);
+            } else if (tpmSelected.length < MAX_CARDS) {
+              tpmSelected.push(card);
+            } else {
+              const out = document.getElementById('tpmReadingOutput');
+              if (out) {
+                out.style.display = 'block';
+                out.textContent = 'Maximum of ' + MAX_CARDS + ' cards reached. Deselect one or click Clear All.';
+              }
+              return;
+            }
+
+            renderChips();
+            renderGrid();
+          };
+
+          grid.appendChild(el);
+        });
+      }
+
+      function renderChips() {
+        const counter = document.getElementById('tpmSelectedCounter');
+        const chips = document.getElementById('tpmReferenceChips');
+        if (counter) {
+          counter.textContent = 'Selected: ' + tpmSelected.length + ' / ' + MIN_CARDS + '-' + MAX_CARDS + ' cards';
+        }
+        if (!chips) return;
+        chips.innerHTML = '';
+
+        const revealedCards = tpmCards.filter(function(c) { return c.revealed; });
+        revealedCards.forEach(function(item) {
+          const chip = document.createElement('span');
+          chip.className = 'tpm-chip';
+          chip.title = item.phrase;
+          chip.textContent = item.phrase;
+          chips.appendChild(chip);
+        });
+      }
+
+      function shuffleInPlace(list) {
+        for (let i = list.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = list[i];
+          list[i] = list[j];
+          list[j] = tmp;
+        }
+        return list;
+      }
+
+      window.tpmShuffleCards = function() {
+        shuffleInPlace(tpmCards);
+        renderGrid();
+      };
+
+      window.tpmClearReference = function() {
+        tpmSelected = [];
+        tpmCards.forEach(function(c) { c.revealed = false; });
+        renderChips();
+        renderGrid();
+      };
+
+      window.tpmClearAll = function() {
+        tpmSelected = [];
+        tpmCards.forEach(function(c) { c.revealed = false; });
+        const out = document.getElementById('tpmReadingOutput');
+        if (out) {
+          out.style.display = 'none';
+          out.textContent = '';
+        }
+        setTpmStatus('');
+        renderChips();
+        renderGrid();
+      };
+
+      window.tpmGenerateReading = function() {
+        const out = document.getElementById('tpmReadingOutput');
+        if (!out) return;
+        out.style.display = 'block';
+        setTpmStatus('');
+
+        if (tpmSelected.length < MIN_CARDS) {
+          out.textContent = 'Please select at least ' + MIN_CARDS + ' cards (up to ' + MAX_CARDS + ') to generate The Phase Matrix reading.';
+          return;
+        }
+        if (tpmSelected.length > MAX_CARDS) {
+          out.textContent = 'Please select no more than ' + MAX_CARDS + ' cards.';
+          return;
+        }
+
+        out.textContent = 'Synthesizing The Phase Matrix reading...';
+        const runner = getRunner();
+        const payload = tpmSelected.map(function(c) { return { tab: c.tab, phrase: c.phrase }; });
+
+        if (runner && typeof runner.generatePhaseMatrixReading === 'function') {
+          runner
+            .withSuccessHandler(function(text) {
+              out.textContent = text || 'No reading returned.';
+            })
+            .withFailureHandler(function(err) {
+              out.textContent = 'SERVER ERROR: ' + (err && err.message ? err.message : String(err));
+            })
+            .generatePhaseMatrixReading({ selectedCards: payload });
+        } else {
+          out.textContent = payload.map(function(c) { return c.phrase; }).join(' • ');
+        }
+      };
+
+      window.tpmDownloadPdf = function() {
+        const out = document.getElementById('tpmReadingOutput');
+        const readingText = (out && out.textContent ? out.textContent.trim() : '');
+        const revealedPhrases = tpmCards
+          .filter(function(c) { return c.revealed && c.phrase; })
+          .map(function(c) { return c.phrase; });
+
+        const narrative = readingText || (revealedPhrases.length ? revealedPhrases.join('\n• ') : '');
+        if (!narrative || narrative.indexOf('Synthesizing') === 0) {
+          setTpmStatus('Reveal cards or generate a reading before downloading PDF.');
+          return;
+        }
+
+        const res = window.ipDownloadPdfReading({
+          title: 'The Phase Matrix — Reading',
+          narrative: narrative
+        });
+
+        if (!res || !res.ok) {
+          setTpmStatus('Reveal cards or generate a reading before downloading PDF.');
+        } else if (res.fallback === 'html') {
+          setTpmStatus('Pop-up blocked; downloaded an HTML letter file instead.');
+        } else {
+          setTpmStatus('Choose "Save as PDF" in the print dialog to download.');
+        }
+      };
+
+      window.tpmDraw100 = function() {
+        const out = document.getElementById('tpmReadingOutput');
+        const runner = getRunner();
+
+        if (!runner || typeof runner.getrandomfromsheet !== 'function') {
+          if (out) {
+            out.style.display = 'block';
+            out.textContent = 'Apps Script connection unavailable for getrandomfromsheet(100).';
+          }
+          return;
+        }
+
+        runner
+          .withSuccessHandler(function(res) {
+            if (!res || !res.ok || !Array.isArray(res.cards)) {
+              if (out) {
+                out.style.display = 'block';
+                out.textContent = (res && res.error) ? res.error : 'Could not load cards from sheet.';
+              }
+              return;
+            }
+            tpmSelected = [];
+            tpmCards = res.cards.slice(0, 100).map(function(c, idx) {
+              return {
+                id: c.id != null ? c.id : idx,
+                tab: c.tab || 'Phase',
+                phrase: c.phrase || '',
+                revealed: false
+              };
+            });
+            renderChips();
+            renderGrid();
+          })
+          .withFailureHandler(function(err) {
+            if (out) {
+              out.style.display = 'block';
+              out.textContent = 'SERVER ERROR: ' + (err && err.message ? err.message : String(err));
+            }
+          })
+          .getrandomfromsheet(100);
+      };
+
+      initNavLinks();
+      tpmDraw100();
+    })();
+  
+
+</script>
+
+</body>
+</html>
