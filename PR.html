@@ -311,10 +311,23 @@
 
   <div id="prPdfStatus"></div>
 
-  <script>
+ <script>
     (function() {
+      const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzRk3wluzdjE9OB_immK43wGKPk_g_L-Be1htv0vEW3CcJxu4lN5j8YeJVwxvBR1yPbPg/exec";
       let highestZ = 10;
       let cardElements = [];
+
+      async function callAppsScript(action, payload) {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: action, payload: payload || {} })
+        });
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status);
+        }
+        return response.json();
+      }
 
       function escapeHtml(value) {
         return String(value || '')
@@ -450,24 +463,12 @@
         { id: 7, title: 'Phases', content: 'Transitioning into clarity.' }
       ];
 
-      function getScriptRunner() {
-        if (typeof google !== 'undefined' && google.script && google.script.run) {
-          return google.script.run;
-        }
-        if (window.parent && window.parent.google && window.parent.google.script && window.parent.google.script.run) {
-          return window.parent.google.script.run;
-        }
-        return null;
-      }
-
-      function fetchAllCards() {
-        const runner = getScriptRunner();
-        if (runner && typeof runner.getCardData === 'function') {
-          runner
-            .withSuccessHandler(renderCards)
-            .withFailureHandler(() => renderCards(defaultCategories))
-            .getCardData();
-        } else {
+      async function fetchAllCards() {
+        try {
+          const cards = await callAppsScript('getCardData', {});
+          renderCards(Array.isArray(cards) ? cards : (cards && cards.cards ? cards.cards : defaultCategories));
+        } catch (err) {
+          console.error('Failed to load cards:', err);
           renderCards(defaultCategories);
         }
       }
@@ -589,7 +590,7 @@
         return interp ? `${interp}\n\nDrawn Cards:\n${lines.join('\n')}` : lines.join('\n');
       }
 
-      function requestPatternInterpretation() {
+      async function requestPatternInterpretation() {
         const box = document.getElementById('patternInterpretationBox');
         const textEl = document.getElementById('patternInterpretationText');
         if (!box || !textEl) return;
@@ -614,18 +615,11 @@
 
         textEl.textContent = 'Synthesizing your pattern interpretation...';
 
-        const runner = getScriptRunner();
-        if (runner && typeof runner.getPatternInterpretation === 'function') {
-          runner
-            .withSuccessHandler(function(resultText) {
-              textEl.textContent = resultText;
-            })
-            .withFailureHandler(function(err) {
-              textEl.textContent = 'SERVER ERROR: ' + (err && err.message ? err.message : err);
-            })
-            .getPatternInterpretation({ selectedCards: selectedCards });
-        } else {
-          textEl.textContent = 'Preview mode: ' + selectedCards.length + ' cards ready for interpretation.';
+        try {
+          const res = await callAppsScript('getPatternInterpretation', { selectedCards: selectedCards });
+          textEl.textContent = typeof res === 'string' ? res : (res && res.result ? res.result : JSON.stringify(res));
+        } catch (err) {
+          textEl.textContent = 'SERVER ERROR: ' + (err && err.message ? err.message : err);
         }
       }
 
@@ -668,7 +662,6 @@
         fetchAllCards();
       }
     })();
- 
-</script>
+  </script>
 </body>
 </html>
