@@ -360,6 +360,8 @@
   </div>
 
   <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzRk3wluzdjE9OB_immK43wGKPk_g_L-Be1htv0vEW3CcJxu4lN5j8YeJVwxvBR1yPbPg/exec";
+
     const MAP_TAB_COLORS = {
       prosperity: '#66d4ff',
       wealth: '#8ac7ff',
@@ -381,6 +383,18 @@
 
     let spreadCards = [];
     const revealedSet = new Set();
+
+    async function callAppsScript(action, payload) {
+      const response = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: action, payload: payload || {} })
+      });
+      if (!response.ok) {
+        throw new Error('HTTP ' + response.status);
+      }
+      return response.json();
+    }
 
     function escapeHtml(value) {
       return String(value || '')
@@ -583,36 +597,34 @@
       updateSummaryButtonState();
     }
 
-    function showInterpretiveSummary() {
+    async function showInterpretiveSummary() {
       if (revealedSet.size < spreadCards.length) return;
 
       const note = document.getElementById('statusNote');
       note.textContent = 'Weaving your interpretive narrative...';
 
-      google.script.run
-        .withSuccessHandler(function(res) {
-          if (!res || !res.success) {
-            note.textContent = (res && res.error) ? res.error : 'Unable to generate summary.';
-            return;
-          }
+      try {
+        const res = await callAppsScript('generatemapinterpretation', { cards: spreadCards });
+        if (!res || !res.success) {
+          note.textContent = (res && res.error) ? res.error : 'Unable to generate summary.';
+          return;
+        }
 
-          document.getElementById('letterTitle').textContent = res.title || 'Interpretive Cosmic Map Summary';
-          document.getElementById('letterDate').textContent = res.generatedAt || '';
+        document.getElementById('letterTitle').textContent = res.title || 'Interpretive Cosmic Map Summary';
+        document.getElementById('letterDate').textContent = res.generatedAt || '';
 
-          const body = document.getElementById('letterBody');
-          body.innerHTML = (res.paragraphs || []).map(function(p) {
-            return '<p>' + escapeHtml(p) + '</p>';
-          }).join('');
+        const body = document.getElementById('letterBody');
+        body.innerHTML = (res.paragraphs || []).map(function(p) {
+          return '<p>' + escapeHtml(p) + '</p>';
+        }).join('');
 
-          const box = document.getElementById('resultContainer');
-          box.classList.add('visible');
-          box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          note.textContent = 'Summary ready.';
-        })
-        .withFailureHandler(function(err) {
-          note.textContent = 'Error: ' + err.message;
-        })
-        .generatemapinterpretation(spreadCards);
+        const box = document.getElementById('resultContainer');
+        box.classList.add('visible');
+        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        note.textContent = 'Summary ready.';
+      } catch (err) {
+        note.textContent = 'Error: ' + err.message;
+      }
     }
 
     window.downloadMapPdf = function() {
@@ -646,24 +658,18 @@
       }
     };
 
-    function loadCosmicMap() {
-      if (typeof google === 'undefined' || !google.script || !google.script.run) {
-        document.getElementById('statusNote').textContent = 'Open inside Google Apps Script to load live sheet data.';
-        return;
+    async function loadCosmicMap() {
+      const note = document.getElementById('statusNote');
+      try {
+        const res = await callAppsScript('getCosmicMapSpread', {});
+        if (!res || !res.success) {
+          note.textContent = (res && res.error) ? res.error : 'Failed to load spread.';
+          return;
+        }
+        renderSpread(res.cards);
+      } catch (err) {
+        note.textContent = 'Error: ' + err.message;
       }
-
-      google.script.run
-        .withSuccessHandler(function(res) {
-          if (!res || !res.success) {
-            document.getElementById('statusNote').textContent = (res && res.error) ? res.error : 'Failed to load spread.';
-            return;
-          }
-          renderSpread(res.cards);
-        })
-        .withFailureHandler(function(err) {
-          document.getElementById('statusNote').textContent = 'Error: ' + err.message;
-        })
-        .getCosmicMapSpread();
     }
 
     document.getElementById('revealAllBtn').addEventListener('click', revealAllCards);
@@ -673,7 +679,7 @@
 
     initNavLinks();
     loadCosmicMap();
-</script>
+  </script>
 
 </body>
 </html>
