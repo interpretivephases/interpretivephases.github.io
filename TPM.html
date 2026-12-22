@@ -308,12 +308,25 @@
     <div id="tpmStatus"></div>
   </div>
 
-  <script>
+ <script>
     (function() {
+      const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzRk3wluzdjE9OB_immK43wGKPk_g_L-Be1htv0vEW3CcJxu4lN5j8YeJVwxvBR1yPbPg/exec";
       const MIN_CARDS = 10;
       const MAX_CARDS = 20;
       let tpmCards = [];
       let tpmSelected = [];
+
+      async function callAppsScript(action, payload) {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: action, payload: payload || {} })
+        });
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status);
+        }
+        return response.json();
+      }
 
       function escapeHtml(value) {
         return String(value || '')
@@ -421,14 +434,6 @@
         if (el) el.textContent = msg || '';
       }
 
-      function getRunner() {
-        if (typeof google !== 'undefined' && google.script && google.script.run) return google.script.run;
-        if (window.parent && window.parent.google && window.parent.google.script && window.parent.google.script.run) {
-          return window.parent.google.script.run;
-        }
-        return null;
-      }
-
       function renderGrid() {
         const grid = document.getElementById('tpmCardGrid');
         if (!grid) return;
@@ -530,7 +535,7 @@
         renderGrid();
       };
 
-      window.tpmGenerateReading = function() {
+      window.tpmGenerateReading = async function() {
         const out = document.getElementById('tpmReadingOutput');
         if (!out) return;
         out.style.display = 'block';
@@ -546,20 +551,13 @@
         }
 
         out.textContent = 'Synthesizing The Phase Matrix reading...';
-        const runner = getRunner();
         const payload = tpmSelected.map(function(c) { return { tab: c.tab, phrase: c.phrase }; });
 
-        if (runner && typeof runner.generatePhaseMatrixReading === 'function') {
-          runner
-            .withSuccessHandler(function(text) {
-              out.textContent = text || 'No reading returned.';
-            })
-            .withFailureHandler(function(err) {
-              out.textContent = 'SERVER ERROR: ' + (err && err.message ? err.message : String(err));
-            })
-            .generatePhaseMatrixReading({ selectedCards: payload });
-        } else {
-          out.textContent = payload.map(function(c) { return c.phrase; }).join(' • ');
+        try {
+          const res = await callAppsScript('generatePhaseMatrixReading', { selectedCards: payload });
+          out.textContent = typeof res === 'string' ? res : (res && res.result ? res.result : (res || 'No reading returned.'));
+        } catch (err) {
+          out.textContent = 'SERVER ERROR: ' + (err && err.message ? err.message : String(err));
         }
       };
 
@@ -590,54 +588,40 @@
         }
       };
 
-      window.tpmDraw100 = function() {
+      window.tpmDraw100 = async function() {
         const out = document.getElementById('tpmReadingOutput');
-        const runner = getRunner();
-
-        if (!runner || typeof runner.getrandomfromsheet !== 'function') {
-          if (out) {
-            out.style.display = 'block';
-            out.textContent = 'Apps Script connection unavailable for getrandomfromsheet(100).';
-          }
-          return;
-        }
-
-        runner
-          .withSuccessHandler(function(res) {
-            if (!res || !res.ok || !Array.isArray(res.cards)) {
-              if (out) {
-                out.style.display = 'block';
-                out.textContent = (res && res.error) ? res.error : 'Could not load cards from sheet.';
-              }
-              return;
-            }
-            tpmSelected = [];
-            tpmCards = res.cards.slice(0, 100).map(function(c, idx) {
-              return {
-                id: c.id != null ? c.id : idx,
-                tab: c.tab || 'Phase',
-                phrase: c.phrase || '',
-                revealed: false
-              };
-            });
-            renderChips();
-            renderGrid();
-          })
-          .withFailureHandler(function(err) {
+        try {
+          const res = await callAppsScript('getrandomfromsheet', { count: 100 });
+          if (!res || !res.ok || !Array.isArray(res.cards)) {
             if (out) {
               out.style.display = 'block';
-              out.textContent = 'SERVER ERROR: ' + (err && err.message ? err.message : String(err));
+              out.textContent = (res && res.error) ? res.error : 'Could not load cards from sheet.';
             }
-          })
-          .getrandomfromsheet(100);
+            return;
+          }
+          tpmSelected = [];
+          tpmCards = res.cards.slice(0, 100).map(function(c, idx) {
+            return {
+              id: c.id != null ? c.id : idx,
+              tab: c.tab || 'Phase',
+              phrase: c.phrase || '',
+              revealed: false
+            };
+          });
+          renderChips();
+          renderGrid();
+        } catch (err) {
+          if (out) {
+            out.style.display = 'block';
+            out.textContent = 'SERVER ERROR: ' + (err && err.message ? err.message : String(err));
+          }
+        }
       };
 
       initNavLinks();
       tpmDraw100();
     })();
-  
-
-</script>
+  </script>
 
 </body>
 </html>
