@@ -289,57 +289,67 @@
   </div>
 
   <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzRk3wluzdjE9OB_immK43wGKPk_g_L-Be1htv0vEW3CcJxu4lN5j8YeJVwxvBR1yPbPg/exec";
+
     function setStatus(msg) {
       document.getElementById('accountStatus').textContent = msg;
     }
 
-    function submitBioUpdate() {
+    async function callAppsScript(action, payload) {
+      const response = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: action, payload: payload })
+      });
+      if (!response.ok) {
+        throw new Error('HTTP ' + response.status);
+      }
+      return response.json();
+    }
+
+    async function submitBioUpdate() {
       const lookupId = document.getElementById('currentLookup').value.trim();
       const newUsername = document.getElementById('newUsername').value.trim();
       const newEmail = document.getElementById('newEmail').value.trim();
       const newPassword = document.getElementById('newPassword').value.trim();
 
       setStatus('Updating bio in Google Sheet...');
-      google.script.run
-        .withSuccessHandler(function(res) {
-          setStatus((res && res.message) || 'Bio updated.');
-          if (res && res.ok && res.activeUser) {
-            document.getElementById('currentLookup').value = res.activeUser;
-            document.getElementById('newPassword').value = '';
-          }
-        })
-        .withFailureHandler(function(err) {
-          setStatus('Error: ' + err.message);
-        })
-        .updateAccountBio({
+      try {
+        const res = await callAppsScript('updateAccountBio', {
           lookupId: lookupId,
           newUsername: newUsername,
           newEmail: newEmail,
           newPassword: newPassword
         });
+        setStatus((res && res.message) || 'Bio updated.');
+        if (res && res.ok && res.activeUser) {
+          document.getElementById('currentLookup').value = res.activeUser;
+          document.getElementById('newPassword').value = '';
+        }
+      } catch (err) {
+        setStatus('Error: ' + err.message);
+      }
     }
 
-    function submitPaymentUpdateRequest() {
+    async function submitPaymentUpdateRequest() {
       const username = document.getElementById('currentLookup').value.trim() || document.getElementById('newUsername').value.trim();
       const email = document.getElementById('newEmail').value.trim();
       const note = document.getElementById('paymentNote').value.trim();
 
       setStatus('Sending payment update request...');
-      google.script.run
-        .withSuccessHandler(function(res) {
-          setStatus((res && res.message) || 'Request submitted.');
-        })
-        .withFailureHandler(function(err) {
-          setStatus('Error: ' + err.message);
-        })
-        .requestPaymentMethodUpdate({
+      try {
+        const res = await callAppsScript('requestPaymentMethodUpdate', {
           username: username,
           email: email,
           note: note
         });
+        setStatus((res && res.message) || 'Request submitted.');
+      } catch (err) {
+        setStatus('Error: ' + err.message);
+      }
     }
 
-    function submitDeleteAccount() {
+    async function submitDeleteAccount() {
       const username = document.getElementById('currentLookup').value.trim() || document.getElementById('newUsername').value.trim();
       const email = document.getElementById('newEmail').value.trim();
 
@@ -348,20 +358,17 @@
       }
 
       setStatus('Processing account deletion...');
-      google.script.run
-        .withSuccessHandler(function(res) {
-          setStatus((res && res.message) || 'Account deletion processed.');
-        })
-        .withFailureHandler(function(err) {
-          setStatus('Error: ' + err.message);
-        })
-        .deleteUserAccountHybrid({
+      try {
+        const res = await callAppsScript('deleteUserAccountHybrid', {
           username: username,
           email: email,
           removeRow: false
         });
+        setStatus((res && res.message) || 'Account deletion processed.');
+      } catch (err) {
+        setStatus('Error: ' + err.message);
+      }
     }
-
-</script>
+  </script>
 </body>
 </html>
