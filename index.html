@@ -311,12 +311,18 @@
 
 <script>
   const SQUARE_PAYMENT_LINK = 'https://square.link/u/PFMPBeqH';
-  const WEB_APP_BASE_URL = 'https://script.google.com/macros/s/AKfycbzRk3wluzdjE9OB_immK43wGKPk_g_L-Be1htv0vEW3CcJxu4lN5j8YeJVwxvBR1yPbPg/exec';
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzRk3wluzdjE9OB_immK43wGKPk_g_L-Be1htv0vEW3CcJxu4lN5j8YeJVwxvBR1yPbPg/exec';
 
-  function getHowAreYouUrl(serverUrl) {
-    if (serverUrl) return serverUrl;
-    const base = (WEB_APP_BASE_URL || (window.location.origin + window.location.pathname)).split('?')[0];
-    return base + '?page=howareyou';
+  async function callAppsScript(action, payload) {
+    const response = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: action, payload: payload || {} })
+    });
+    if (!response.ok) {
+      throw new Error('HTTP ' + response.status);
+    }
+    return response.json();
   }
 
   function switchMode(mode) {
@@ -364,26 +370,13 @@
     }
   }
 
-  function navigateToAppRoute(url) {
-    if (!url) return;
-    try {
-      if (window.top && window.top.location) {
-        window.top.location.href = url;
-        return;
-      }
-    } catch (err) {
-      // Cross-origin frame fallback
-    }
-    window.location.href = url;
-  }
-
-  function handleCreateAccount(event) {
+  async function handleCreateAccount(event) {
     event.preventDefault();
     const btn = document.getElementById('createSubmitBtn');
     const payload = {
-      username: document.getElementById('createUsername').value,
+      username: document.getElementById('createUsername').value.trim(),
       password: document.getElementById('createPassword').value,
-      email: document.getElementById('createEmail').value
+      email: document.getElementById('createEmail').value.trim()
     };
 
     const hasPaymentLink = SQUARE_PAYMENT_LINK && !SQUARE_PAYMENT_LINK.includes('YOUR_SQUARE_PAYMENT_LINK');
@@ -391,48 +384,51 @@
     btn.disabled = true;
     setStatus('Checking uniqueness and creating account...', null, null, null, false);
 
-    google.script.run
-      .withSuccessHandler(function(res) {
-        btn.disabled = false;
-        if (res && res.ok) {
-          document.getElementById('createForm').reset();
-          if (hasPaymentLink) {
-            setStatus(res.message + ' Opening Square payment link...', 'ok', SQUARE_PAYMENT_LINK, 'Continue to Square Payment', true);
-            openExternalUrl(SQUARE_PAYMENT_LINK);
-          } else {
-            setStatus(res.message, 'ok', null, null, false);
-          }
+    try {
+      const res = await callAppsScript('createAccount', payload);
+      btn.disabled = false;
+      if (res && res.ok) {
+        document.getElementById('createForm').reset();
+        if (hasPaymentLink) {
+          setStatus(res.message + ' Opening Square payment link...', 'ok', SQUARE_PAYMENT_LINK, 'Continue to Square Payment', true);
+          openExternalUrl(SQUARE_PAYMENT_LINK);
         } else {
-          setStatus((res && res.message) || 'Could not create account.', 'err', null, null, false);
+          setStatus(res.message, 'ok', null, null, false);
         }
-      })
-      .withFailureHandler(function(err) {
-        btn.disabled = false;
-        setStatus('Error: ' + err.message, 'err', null, null, false);
-      })
-      .createAccount(payload);
+      } else {
+        setStatus((res && res.message) || 'Could not create account.', 'err', null, null, false);
+      }
+    } catch (err) {
+      btn.disabled = false;
+      setStatus('Error: ' + err.message, 'err', null, null, false);
+    }
   }
 
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzRk3wluzdjE9OB_immK43wGKPk_g_L-Be1htv0vEW3CcJxu4lN5j8YeJVwxvBR1yPbPg/exec";
+  async function handleLogin(event) {
+    event.preventDefault();
+    const btn = document.getElementById('loginSubmitBtn');
+    const payload = {
+      username: document.getElementById('loginUsername').value.trim(),
+      password: document.getElementById('loginPassword').value
+    };
 
-async function handleLogin(event) {
-  event.preventDefault();
-  const username = document.getElementById("username").value; // adjust IDs to match your form
-  const password = document.getElementById("password").value;
+    btn.disabled = true;
+    setStatus('Verifying credentials...', null, null, null, false);
 
-  const response = await fetch(SCRIPT_URL, {
-    method: "POST",
-    body: JSON.stringify({ action: "login", username, password }),
-    headers: { "Content-Type": "text/plain;charset=utf-8" } // avoids CORS preflight error
-  });
-
-  const result = await response.json();
-  if (result.success) {
-    window.location.href = "HowAreYou.html";
-  } else {
-    alert(result.message || "Login failed");
+    try {
+      const res = await callAppsScript('login', payload);
+      btn.disabled = false;
+      if (res && (res.ok || res.success)) {
+        setStatus(res.message || 'Login successful! Redirecting...', 'ok', 'HowAreYou.html', 'Continue', false);
+        window.location.href = 'HowAreYou.html';
+      } else {
+        setStatus((res && res.message) || 'Login failed.', 'err', null, null, false);
+      }
+    } catch (err) {
+      btn.disabled = false;
+      setStatus('Error: ' + err.message, 'err', null, null, false);
+    }
   }
-}
 </script>
 
 </body>
