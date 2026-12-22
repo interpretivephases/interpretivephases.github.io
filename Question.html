@@ -2,9 +2,6 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ask A Question — Interpretive Phases</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
   <style>
@@ -14,6 +11,9 @@
       --gold-soft: rgba(245, 215, 142, 0.45);
       --gold-glow: rgba(245, 215, 142, 0.35);
       --nebula-purple: rgba(168, 72, 235, 0.28);
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ask A Question — Interpretive Phases</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
       --nebula-cyan: rgba(72, 215, 255, 0.22);
       --text-main: #f7ebd2;
       --text-muted: #d6c49e;
@@ -286,8 +286,22 @@
     <div id="questionStatus"></div>
   </div>
 
-  <script>
+ <script>
     (function() {
+      const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzRk3wluzdjE9OB_immK43wGKPk_g_L-Be1htv0vEW3CcJxu4lN5j8YeJVwxvBR1yPbPg/exec";
+
+      async function callAppsScript(action, payload) {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: action, payload: payload || {} })
+        });
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status);
+        }
+        return response.json();
+      }
+
       function escapeHtml(value) {
         return String(value || '')
           .replace(/&/g, '&amp;')
@@ -394,7 +408,7 @@
         }
       };
 
-      window.generate = function() {
+      window.generate = async function() {
         const questionEl = document.getElementById('questionBox');
         const outputEl = document.getElementById('prediction');
         const question = questionEl ? questionEl.value.trim() : '';
@@ -407,26 +421,16 @@
         setStatus('');
         if (outputEl) outputEl.textContent = 'Generating...';
 
-        const runner = (window.google && window.google.script && window.google.script.run)
-          || (window.parent && window.parent.google && window.parent.google.script && window.parent.google.script.run);
-
-        if (!runner || typeof runner.generatePrediction !== 'function') {
-          if (outputEl) outputEl.textContent = 'Apps Script runtime unavailable.';
-          return;
+        try {
+          const result = await callAppsScript('generatePrediction', { question: question });
+          if (outputEl) {
+            outputEl.innerHTML = (result && result.html) ? result.html : 'No prediction returned.';
+          }
+        } catch (error) {
+          if (outputEl) {
+            outputEl.textContent = 'Error: ' + (error && error.message ? error.message : error);
+          }
         }
-
-        runner
-          .withSuccessHandler(function(result) {
-            if (outputEl) {
-              outputEl.innerHTML = (result && result.html) ? result.html : 'No prediction returned.';
-            }
-          })
-          .withFailureHandler(function(error) {
-            if (outputEl) {
-              outputEl.textContent = 'Error: ' + (error && error.message ? error.message : error);
-            }
-          })
-          .generatePrediction(question);
       };
 
       window.downloadQuestionPdf = function() {
@@ -460,10 +464,7 @@
 
       initNavLinks();
     })();
- 
-    
-
-</script>
+  </script>
 
 </body>
 </html>
