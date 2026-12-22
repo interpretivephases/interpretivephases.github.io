@@ -385,8 +385,8 @@
 </div>
 
 <script>
-  
 (function() {
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzRk3wluzdjE9OB_immK43wGKPk_g_L-Be1htv0vEW3CcJxu4lN5j8YeJVwxvBR1yPbPg/exec";
   let currentNarrative = '';
   let currentEmoji = '';
 
@@ -404,7 +404,19 @@
     }
   }
 
-  function fetchMessage(buttonEl, emoji, sources) {
+  async function callAppsScript(action, payload) {
+    const response = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: action, payload: payload || {} })
+    });
+    if (!response.ok) {
+      throw new Error('HTTP ' + response.status);
+    }
+    return response.json();
+  }
+
+  async function fetchMessage(buttonEl, emoji, sources) {
     const root = buttonEl && buttonEl.closest ? (buttonEl.closest('.matrix-shell') || document) : document;
     root.querySelectorAll('.emoji-btn').forEach(function(btn) {
       btn.classList.remove('active');
@@ -424,36 +436,26 @@
     syncPdfPanel('Preparing your letter...', currentEmoji);
     setReadingStatus('');
 
-    if (!window.google || !google.script || !google.script.run) {
-      const msg = 'Apps Script runtime unavailable.';
+    try {
+      const result = await callAppsScript('getMatrixMessage', { sources: sources });
+      if (!result || result.error || !result.narrative) {
+        const errMsg = (result && result.error) ? result.error : 'No data found for this selection.';
+        if (outputEl) outputEl.textContent = errMsg;
+        if (letterBodyEl) letterBodyEl.textContent = errMsg;
+        syncPdfPanel(errMsg, currentEmoji);
+        return;
+      }
+      currentNarrative = String(result.narrative);
+      if (outputEl) outputEl.textContent = currentNarrative;
+      if (letterBodyEl) letterBodyEl.textContent = currentNarrative;
+      syncPdfPanel(currentNarrative, currentEmoji);
+    } catch (err) {
+      const detail = err && err.message ? err.message : String(err || 'Unknown error');
+      const msg = 'No data found for this selection. (' + detail + ')';
       if (outputEl) outputEl.textContent = msg;
       if (letterBodyEl) letterBodyEl.textContent = msg;
       syncPdfPanel(msg, currentEmoji);
-      return;
     }
-
-    google.script.run
-      .withSuccessHandler(function(result) {
-        if (!result || result.error || !result.narrative) {
-          const errMsg = (result && result.error) ? result.error : 'No data found for this selection.';
-          if (outputEl) outputEl.textContent = errMsg;
-          if (letterBodyEl) letterBodyEl.textContent = errMsg;
-          syncPdfPanel(errMsg, currentEmoji);
-          return;
-        }
-        currentNarrative = String(result.narrative);
-        if (outputEl) outputEl.textContent = currentNarrative;
-        if (letterBodyEl) letterBodyEl.textContent = currentNarrative;
-        syncPdfPanel(currentNarrative, currentEmoji);
-      })
-      .withFailureHandler(function(err) {
-        const detail = err && err.message ? err.message : String(err || 'Unknown error');
-        const msg = 'No data found for this selection. (' + detail + ')';
-        if (outputEl) outputEl.textContent = msg;
-        if (letterBodyEl) letterBodyEl.textContent = msg;
-        syncPdfPanel(msg, currentEmoji);
-      })
-      .getMatrixMessage(sources);
   }
 
   function downloadReading() {
@@ -557,7 +559,6 @@
     bindEmojiDelegation();
   }
 })();
-
 </script>
 
 </body>
