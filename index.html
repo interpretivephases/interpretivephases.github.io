@@ -413,35 +413,26 @@
       .createAccount(payload);
   }
 
-  function handleLogin(event) {
-    event.preventDefault();
-    const btn = document.getElementById('loginSubmitBtn');
-    const payload = {
-      username: document.getElementById('loginUsername').value,
-      password: document.getElementById('loginPassword').value
-    };
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzRk3wluzdjE9OB_immK43wGKPk_g_L-Be1htv0vEW3CcJxu4lN5j8YeJVwxvBR1yPbPg/exec";
 
-    btn.disabled = true;
-    setStatus('Verifying credentials...', null, null, null, false);
+async function handleLogin(event) {
+  event.preventDefault();
+  const username = document.getElementById("username").value; // adjust IDs to match your form
+  const password = document.getElementById("password").value;
 
-    google.script.run
-      .withSuccessHandler(function(res) {
-        btn.disabled = false;
-        if (res && res.ok) {
-          const targetUrl = getHowAreYouUrl(res.redirectUrl);
-          document.getElementById('loginForm').reset();
-          setStatus((res.message || 'Signed in.') + ' Opening Module...', 'ok', targetUrl, 'Open How Are You Today', false);
-          navigateToAppRoute(targetUrl);
-        } else {
-          setStatus((res && res.message) || 'Login failed.', 'err', null, null, false);
-        }
-      })
-      .withFailureHandler(function(err) {
-        btn.disabled = false;
-        setStatus('Error: ' + err.message, 'err', null, null, false);
-      })
-      .loginUser(payload);
+  const response = await fetch(SCRIPT_URL, {
+    method: "POST",
+    body: JSON.stringify({ action: "login", username, password }),
+    headers: { "Content-Type": "text/plain;charset=utf-8" } // avoids CORS preflight error
+  });
+
+  const result = await response.json();
+  if (result.success) {
+    window.location.href = "HowAreYou.html";
+  } else {
+    alert(result.message || "Login failed");
   }
+}
 </script>
 
 </body>
